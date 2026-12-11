@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Nocturne — A Starry Sky Parallax</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#eef1ff; --dim:#aab3d6; --faint:#6f79a3;
+    --gold:#e9c67e; --teal:#7fd8dc; --violet:#9a7bff;
+    --panel:rgba(13,17,42,.62); --line:rgba(170,179,214,.18);
+    --mx:0; --my:0; --hs:0; --depth:1;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); overflow-x:hidden;
+    font-family:"Outfit",system-ui,sans-serif; font-weight:300;
+    background:linear-gradient(180deg,#04061a 0%,#070b2b 34%,#0a1038 62%,#05071e 100%);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  ::selection{background:var(--violet);color:#fff}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:40px}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:4px}
+
+  /* ---------- fixed sky ---------- */
+  #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .nebula{position:fixed;border-radius:50%;filter:blur(70px);z-index:0;pointer-events:none;opacity:.55;will-change:transform}
+  .nebula.a{width:56vmax;height:56vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle,rgba(88,60,190,.55),transparent 65%)}
+  .nebula.b{width:48vmax;height:48vmax;right:-16vmax;top:24vh;background:radial-gradient(circle,rgba(20,110,140,.5),transparent 65%)}
+  .nebula.c{width:40vmax;height:40vmax;left:22vw;bottom:-26vmax;background:radial-gradient(circle,rgba(160,60,130,.32),transparent 65%)}
+  .grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E")}
+  main,footer,header{position:relative;z-index:2}
+
+  /* ---------- nav ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+    padding:14px clamp(18px,4vw,48px);background:linear-gradient(180deg,rgba(4,6,26,.72),transparent);backdrop-filter:blur(2px)}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+  .brand .orb{width:26px;height:26px;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 35% 32%,#fff8e6,#e9c67e 45%,#8a6a34 78%,#3d2c12);
+    box-shadow:0 0 18px rgba(233,198,126,.55)}
+  .brand b{font-family:"Marcellus",serif;font-weight:400;letter-spacing:.34em;font-size:15px}
+  .brand small{display:block;font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.28em;color:var(--faint);margin-top:2px}
+  nav{display:flex;gap:6px;align-items:center}
+  nav a{text-decoration:none;font-size:13.5px;letter-spacing:.06em;color:var(--dim);padding:10px 13px;border-radius:999px;transition:.25s}
+  nav a:hover{color:#fff;background:rgba(154,123,255,.14)}
+  #pauseBtn{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;color:var(--dim);
+    border:1px solid var(--line);border-radius:999px;padding:0 16px;margin-left:8px;transition:.25s;background:rgba(10,14,40,.4)}
+  #pauseBtn:hover{color:#fff;border-color:rgba(127,216,220,.5)}
+  #pauseBtn{white-space:nowrap}
+  .brand small{white-space:nowrap}
+  @media(max-width:640px){
+    nav a{display:none}
+    header{padding:12px 16px}
+    .hero{min-height:100svh}
+    .hero-copy{padding:104px 20px 20vh}
+    .moon{top:12vh;right:7vw;width:82px}
+    .kicker{letter-spacing:.3em;line-height:1.9}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{min-height:108svh;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center}
+  .moon{position:absolute;top:11vh;right:13vw;width:clamp(84px,13vw,150px);aspect-ratio:1;border-radius:50%;z-index:1;
+    background:
+      radial-gradient(circle at 62% 58%,rgba(160,150,130,.5) 0 7%,transparent 8%),
+      radial-gradient(circle at 38% 40%,rgba(170,160,140,.45) 0 5%,transparent 6%),
+      radial-gradient(circle at 52% 72%,rgba(160,150,130,.4) 0 4%,transparent 5%),
+      radial-gradient(circle at 34% 30%,#fffdf4,#f2ead2 55%,#cfc4a4 88%,#a89a78);
+    box-shadow:0 0 60px 14px rgba(242,234,210,.28),0 0 160px 60px rgba(233,198,126,.12);
+    transform:translate3d(calc(var(--mx)*-14px*var(--depth)),calc(var(--hs)*.16px + var(--my)*-10px*var(--depth)),0);will-change:transform}
+  .hero-copy{position:relative;z-index:4;padding:120px 22px 30vh;max-width:980px;
+    transform:translate3d(calc(var(--mx)*10px*var(--depth)),calc(var(--hs)*.42px),0);will-change:transform,opacity}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.42em;color:var(--teal);text-transform:uppercase}
+  h1{font-family:"Marcellus",serif;font-weight:400;font-size:clamp(52px,10.5vw,128px);line-height:1.02;margin:22px 0 0;letter-spacing:.01em}
+  h1 em{font-style:normal;color:transparent;background:linear-gradient(100deg,#fff 10%,var(--gold) 55%,var(--violet) 100%);
+    -webkit-background-clip:text;background-clip:text}
+  .hero-copy p{max-width:560px;margin:26px auto 0;font-size:clamp(16px,2vw,19px);line-height:1.65;color:var(--dim)}
+  .hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+  .btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-size:14.5px;letter-spacing:.05em;
+    padding:14px 26px;border-radius:999px;transition:.25s;min-height:48px}
+  .btn.solid{background:linear-gradient(100deg,#f4e3b2,var(--gold));color:#241a05;font-weight:500;box-shadow:0 8px 34px rgba(233,198,126,.28)}
+  .btn.solid:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(233,198,126,.4)}
+  .btn.ghost{border:1px solid var(--line);color:var(--ink);background:rgba(10,14,40,.35);backdrop-filter:blur(6px)}
+  .btn.ghost:hover{border-color:rgba(127,216,220,.55);transform:translateY(-2px)}
+  .layer{position:absolute;left:-6%;width:112%;bottom:-2px;pointer-events:none;will-change:transform}
+  .layer svg{display:block;width:100%;height:auto}
+  .l-far{z-index:1;transform:translate3d(calc(var(--mx)*-8px*var(--depth)),calc(var(--hs)*.22px),0)}
+  .l-mid{z-index:2;transform:translate3d(calc(var(--mx)*-18px*var(--depth)),calc(var(--hs)*.1px),0)}
+  .l-near{z-index:3;transform:translate3d(calc(var(--mx)*-32px*var(--depth)),calc(var(--hs)*-.02px),0)}
+  .scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:5;text-align:center;
+    font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.34em;color:var(--faint)}
+  .scroll-hint span{display:block;width:1px;height:42px;margin:10px auto 0;background:linear-gradient(180deg,var(--teal),transparent);
+    animation:drip 2.2s ease-in-out infinite;transform-origin:top}
+  @keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+  /* ---------- shared sections ---------- */
+  section{padding:clamp(80px,12vh,140px) clamp(20px,6vw,72px);max-width:1280px;margin:0 auto}
+  .sec-head{max-width:680px;margin-bottom:52px}
+  .sec-head .no{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.4em;color:var(--gold)}
+  h2{font-family:"Marcellus",serif;font-weight:400;font-size:clamp(36px,5.6vw,62px);line-height:1.1;margin:16px 0 0}
+  .sec-head p{color:var(--dim);line-height:1.7;font-size:16.5px;margin:18px 0 0}
+  .reveal{transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.pre{opacity:0;transform:translateY(34px)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    max-width:1280px;margin:0 auto;padding:0 clamp(20px,6vw,72px)}
+  .stat{padding:34px 26px;text-align:center}
+  .stat+.stat{border-left:1px solid var(--line)}
+  .stat b{font-family:"Marcellus",serif;font-weight:400;font-size:clamp(30px,4.4vw,48px);display:block;color:#fff}
+  .stat span{font-size:13px;color:var(--faint);letter-spacing:.04em;line-height:1.5;display:block;margin-top:6px}
+  @media(max-width:640px){.stats{grid-template-columns:1fr}.stat+.stat{border-left:0;border-top:1px solid var(--line)}}
+
+  /* ---------- observatory chapters ---------- */
+  .chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media(max-width:900px){.chapters{grid-template-columns:1fr}}
+  .chapter{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel);backdrop-filter:blur(8px)}
+  .chapter .scene{height:300px;position:relative;overflow:hidden}
+  .scene .orb2{position:absolute;width:64px;height:64px;border-radius:50%;left:50%;margin-left:-32px;will-change:transform}
+  .scene.dusk{background:linear-gradient(180deg,#1b1448,#5a2a63 55%,#c96a4a)}
+  .scene.dusk .orb2{top:150px;background:radial-gradient(circle at 40% 35%,#fff3d6,#f0a35e 70%,#c96a4a);box-shadow:0 0 50px 12px rgba(240,163,94,.45)}
+  .scene.mid{background:linear-gradient(180deg,#03051a,#0a1240 60%,#16205c)}
+  .scene.mid .orb2{top:56px;width:52px;height:52px;margin-left:-26px;background:radial-gradient(circle at 35% 30%,#fffdf4,#e8dfc4 70%,#b3a67f);box-shadow:0 0 44px 10px rgba(242,234,210,.3)}
+  .scene.dawn{background:linear-gradient(180deg,#141c4e,#4a4a86 52%,#d9a06b)}
+  .scene.dawn .orb2{top:196px;background:radial-gradient(circle at 40% 35%,#fff8e0,#f4c87e 70%,#d98d5a);box-shadow:0 0 54px 14px rgba(244,200,126,.4)}
+  .scene .ridge{position:absolute;left:-8%;width:116%;bottom:-2px;will-change:transform}
+  .scene .ridge svg{display:block;width:100%}
+  .scene .mini-stars{position:absolute;inset:0;will-change:transform}
+  .mini-stars i{position:absolute;border-radius:50%;background:#fff}
+  .chapter .body{padding:26px 26px 30px}
+  .chapter .time{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.3em;color:var(--teal)}
+  .chapter h3{font-family:"Marcellus",serif;font-weight:400;font-size:27px;margin:10px 0 0}
+  .chapter p{color:var(--dim);line-height:1.68;font-size:15px;margin:12px 0 0}
+
+  /* ---------- nebula drift ---------- */
+  .drift{position:relative;border:1px solid var(--line);border-radius:28px;overflow:hidden;min-height:560px;
+    background:radial-gradient(90% 120% at 78% 8%,rgba(110,70,220,.34),transparent 55%),
+               radial-gradient(70% 90% at 12% 88%,rgba(18,120,150,.32),transparent 55%),
+               linear-gradient(160deg,#0a0e33,#05071e 70%)}
+  .planet{position:absolute;border-radius:50%;will-change:transform}
+  .planet::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.5),transparent 42%)}
+  .p1{width:190px;height:190px;right:9%;top:9%;
+    background:radial-gradient(circle at 34% 30%,#cdb9ff,#7a55d6 52%,#2c1a63 88%);box-shadow:0 0 70px rgba(122,85,214,.5)}
+  .p1 .ring{position:absolute;left:50%;top:50%;width:290px;height:290px;border:1.5px solid rgba(205,185,255,.4);
+    border-radius:50%;transform:translate(-50%,-50%) rotateX(72deg) rotate(-14deg)}
+  .p2{width:92px;height:92px;left:8%;top:16%;
+    background:radial-gradient(circle at 34% 30%,#b8f2f2,#2b8a9e 55%,#0c3548 90%);box-shadow:0 0 46px rgba(43,138,158,.55)}
+  .p3{width:46px;height:46px;left:24%;bottom:20%;
+    background:radial-gradient(circle at 34% 30%,#ffe3c2,#d98a5a 58%,#6e3418 92%);box-shadow:0 0 30px rgba(217,138,90,.5)}
+  .p4{width:24px;height:24px;right:30%;bottom:14%;
+    background:radial-gradient(circle at 34% 30%,#fff,#c9d2f2 60%,#5a6694);box-shadow:0 0 20px rgba(201,210,242,.6)}
+  .drift-card{position:absolute;left:clamp(18px,4vw,48px);bottom:clamp(18px,4vw,48px);max-width:420px;z-index:3;
+    background:rgba(10,13,38,.58);border:1px solid rgba(170,179,214,.24);border-radius:20px;padding:28px;
+    backdrop-filter:blur(14px);will-change:transform}
+  .drift-card h3{font-family:"Marcellus",serif;font-weight:400;font-size:30px;margin:0}
+  .drift-card p{color:var(--dim);line-height:1.66;font-size:15px;margin:12px 0 0}
+  .controls{margin-top:22px;display:grid;gap:14px}
+  .controls label{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.26em;color:var(--faint);
+    display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .controls output{color:var(--teal);letter-spacing:.05em}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--violet))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8.5px;border-radius:50%;
+    background:#fff;border:2px solid var(--violet);box-shadow:0 0 14px rgba(154,123,255,.8)}
+  input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--violet))}
+  input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#fff;border:2px solid var(--violet)}
+  #shootBtn{justify-self:start;border:1px solid rgba(233,198,126,.45);color:var(--gold);border-radius:999px;
+    padding:0 20px;font-size:13.5px;letter-spacing:.05em;transition:.25s;background:rgba(233,198,126,.06)}
+  #shootBtn:hover{background:rgba(233,198,126,.16);transform:translateY(-1px)}
+  @media(max-width:640px){.drift{min-height:640px}.p1{width:130px;height:130px;right:6%}.p1 .ring{width:200px;height:200px}
+    .drift-card{left:16px;right:16px;bottom:16px;max-width:none}}
+
+  /* ---------- constellation map ---------- */
+  .map-wrap{display:grid;grid-template-columns:1.65fr 1fr;gap:22px;align-items:stretch}
+  @media(max-width:900px){.map-wrap{grid-template-columns:1fr}}
+  .chart{border:1px solid var(--line);border-radius:24px;overflow:hidden;position:relative;
+    background:radial-gradient(80% 100% at 50% 0%,rgba(40,52,130,.5),transparent 60%),linear-gradient(180deg,#070b2c,#04061a)}
+  .chart svg{display:block;width:100%;height:auto}
+  .chart .grid-line{stroke:rgba(127,216,220,.09);stroke-width:1}
+  .chart .link{stroke:rgba(233,198,126,.75);stroke-width:1.6;stroke-linecap:round}
+  .chart .star{fill:#fff}
+  .chart .halo{fill:rgba(233,198,126,.16)}
+  .chart .label{fill:#cfd7f5;font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.08em}
+  .chart .bg-star{fill:#aeb9e4}
+  .side{display:flex;flex-direction:column;gap:22px}
+  .picker{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .picker button{border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;background:var(--panel);
+    backdrop-filter:blur(8px);transition:.25s;min-height:64px}
+  .picker button b{font-family:"Marcellus",serif;font-weight:400;font-size:18px;display:block}
+  .picker button span{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.22em;color:var(--faint);display:block;margin-top:4px}
+  .picker button:hover{border-color:rgba(127,216,220,.5);transform:translateY(-2px)}
+  .picker button[aria-pressed=true]{border-color:var(--gold);background:rgba(233,198,126,.09)}
+  .picker button[aria-pressed=true] span{color:var(--gold)}
+  .info{flex:1;border:1px solid var(--line);border-radius:20px;padding:28px;background:var(--panel);backdrop-filter:blur(8px)}
+  .info h3{font-family:"Marcellus",serif;font-weight:400;font-size:32px;margin:0}
+  .info .latin{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.3em;color:var(--teal);margin-top:8px}
+  .info p{color:var(--dim);line-height:1.7;font-size:15.5px;margin:16px 0 0}
+  .info dl{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;margin:22px 0 0;font-size:14px}
+  .info dt{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.22em;color:var(--faint);padding-top:3px}
+  .info dd{margin:0;color:var(--ink)}
+
+  /* ---------- technique strip ---------- */
+  .tech{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:rgba(8,11,34,.5)}
+  @media(max-width:820px){.tech{grid-template-columns:1fr}}
+  .tech div{padding:30px}
+  .tech div+div{border-left:1px solid var(--line)}
+  @media(max-width:820px){.tech div+div{border-left:0;border-top:1px solid var(--line)}}
+  .tech .n{font-family:"IBM Plex Mono",monospace;color:var(--violet);font-size:12px;letter-spacing:.3em}
+  .tech h3{font-family:"Marcellus",serif;font-weight:400;font-size:22px;margin:12px 0 0}
+  .tech p{color:var(--dim);line-height:1.65;font-size:14.5px;margin:10px 0 0}
+
+  /* ---------- footer ---------- */
+  footer{text-align:center;padding:clamp(90px,14vh,150px) 22px 56px;position:relative;overflow:hidden}
+  footer h2{font-size:clamp(44px,8vw,88px)}
+  footer p{color:var(--dim);max-width:520px;margin:20px auto 0;line-height:1.7}
+  .series{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:44px}
+  .series span{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.2em;padding:12px 18px;border-radius:999px;border:1px solid var(--line);color:var(--faint)}
+  .series span.now{color:#241a05;background:linear-gradient(100deg,#f4e3b2,var(--gold));border-color:transparent;font-weight:500}
+  .foot-line{margin-top:64px;padding-top:26px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.22em;color:var(--faint);text-align:left}
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .scroll-hint span{animation:none}
+    .reveal{transition:none;opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="nebula a" aria-hidden="true"></div>
+<div class="nebula b" aria-hidden="true"></div>
+<div class="nebula c" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header>
+  <a class="brand" href="#top" aria-label="Nocturne — back to top">
+    <span class="orb" aria-hidden="true"></span>
+    <span><b>NOCTURNE</b><small>STARRY SKY PARALLAX</small></span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#observatory">Observatory</a>
+    <a href="#nebula">Nebula Drift</a>
+    <a href="#constellations">Constellations</a>
+    <button id="pauseBtn" type="button" aria-pressed="false">❚❚&nbsp; MOTION</button>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="hero" id="hero">
+    <div class="moon" aria-hidden="true"></div>
+    <div class="hero-copy" id="heroCopy">
+      <div class="kicker">A parallax field guide to the night</div>
+      <h1>The sky, in<br><em>layers of light.</em></h1>
+      <p>Scroll down through the hills, drift sideways through the nebula, and trace the old
+         constellations by hand. Every layer of this night moves at its own speed — just like the real one.</p>
+      <div class="hero-cta">
+        <a class="btn solid" href="#observatory">Begin the descent ↓</a>
+        <a class="btn ghost" href="#constellations">Trace a constellation</a>
+      </div>
+    </div>
+
+    <div class="layer l-far" aria-hidden="true">
+      <svg viewBox="0 0 1440 340" preserveAspectRatio="none"><path fill="#1a2150" opacity=".85"
+        d="M0,340 L0,210 L140,120 L260,190 L400,80 L540,180 L680,100 L820,200 L960,90 L1100,185 L1240,115 L1360,190 L1440,140 L1440,340 Z"/></svg>
+    </div>
+    <div class="layer l-mid" aria-hidden="true">
+      <svg viewBox="0 0 1440 300" preserveAspectRatio="none"><path fill="#10163c"
+        d="M0,300 L0,190 Q200,110 420,170 Q640,230 860,150 Q1080,75 1280,150 Q1380,185 1440,165 L1440,300 Z"/></svg>
+    </div>
+    <div class="layer l-near" aria-hidden="true">
+      <svg viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice">
+        <path fill="#05071e" d="M0,280 L0,205 Q260,130 560,175 Q820,212 1060,160 Q1280,115 1440,165 L1440,280 Z"/>
+        <!-- observatory -->
+        <g fill="#03040f">
+          <rect x="1006" y="128" width="96" height="62" rx="4"/>
+          <path d="M1000,130 a54,54 0 0 1 108,0 Z"/>
+          <rect x="1046" y="66" width="15" height="52" rx="4" transform="rotate(24 1053 92)"/>
+        </g>
+        <rect x="1042" y="152" width="15" height="24" rx="7" fill="#e9c67e" opacity=".9"/>
+        <circle cx="1082" cy="146" r="4" fill="#7fd8dc" opacity=".85"/>
+        <!-- pines -->
+        <g fill="#03040f">
+          <path d="M120,232 l20,-64 l20,64 Z M128,196 l12,-40 l12,40 Z"/>
+          <path d="M196,240 l16,-52 l16,52 Z"/>
+          <path d="M880,214 l18,-58 l18,58 Z M888,184 l10,-34 l10,34 Z"/>
+          <path d="M1210,206 l20,-66 l20,66 Z M1219,170 l11,-38 l11,38 Z"/>
+          <path d="M1300,222 l15,-48 l15,48 Z"/>
+          <path d="M420,238 l15,-48 l15,48 Z"/>
+        </g>
+      </svg>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">SCROLL<span></span></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats" role="list" aria-label="Night sky facts">
+    <div class="stat" role="listitem"><b>≈ 5,000</b><span>stars visible to the naked eye under a truly dark sky</span></div>
+    <div class="stat" role="listitem"><b>100,000 ly</b><span>across the disc of the Milky Way, our home galaxy</span></div>
+    <div class="stat" role="listitem"><b>8 min 20 s</b><span>for sunlight to cross the space between the Sun and Earth</span></div>
+  </div>
+
+  <!-- OBSERVATORY -->
+  <section id="observatory">
+    <div class="sec-head reveal">
+      <div class="no">01 — THE OBSERVATORY</div>
+      <h2>One hill, three<br>kinds of dark.</h2>
+      <p>The dome opens at dusk and closes at dawn. In between, the same ridge of hills
+         passes through three different skies — watch each scene drift as you scroll past it.</p>
+    </div>
+    <div class="chapters">
+      <article class="chapter reveal">
+        <div class="scene dusk">
+          <div class="mini-stars" data-speed="0.06"></div>
+          <div class="orb2" data-speed="-0.10"></div>
+          <div class="ridge" data-speed="0.05"><svg viewBox="0 0 600 150" preserveAspectRatio="none"><path fill="#150e33" d="M0,150 L0,95 Q150,45 300,80 Q450,112 600,70 L600,150 Z"/></svg></div>
+        </div>
+        <div class="body">
+          <div class="time">19:42 — DUSK</div>
+          <h3>The first stars</h3>
+          <p>Venus appears before the colour leaves the west. The dome turns, the slit opens,
+             and the telescope cools to meet the evening air.</p>
+        </div>
+      </article>
+      <article class="chapter reveal">
+        <div class="scene mid">
+          <div class="mini-stars" data-speed="0.06"></div>
+          <div class="orb2" data-speed="-0.10"></div>
+          <div class="ridge" data-speed="0.05"><svg viewBox="0 0 600 150" preserveAspectRatio="none"><path fill="#04061a" d="M0,150 L0,95 Q150,45 300,80 Q450,112 600,70 L600,150 Z"/></svg></div>
+        </div>
+        <div class="body">
+          <div class="time">00:17 — MIDNIGHT</div>
+          <h3>The deep field</h3>
+          <p>The Milky Way stands overhead like a river of static. Long exposures stack up,
+             and galaxies too faint for any eye begin to surface.</p>
+        </div>
+      </article>
+      <article class="chapter reveal">
+        <div class="scene dawn">
+          <div class="mini-stars" data-speed="0.06"></div>
+          <div class="orb2" data-speed="-0.10"></div>
+          <div class="ridge" data-speed="0.05"><svg viewBox="0 0 600 150" preserveAspectRatio="none"><path fill="#1c1740" d="M0,150 L0,95 Q150,45 300,80 Q450,112 600,70 L600,150 Z"/></svg></div>
+        </div>
+        <div class="body">
+          <div class="time">05:58 — FIRST LIGHT</div>
+          <h3>The last star</h3>
+          <p>One by one the constellations hand the sky back. The dome closes on a night
+             of data, and the hill belongs to the birds again.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- NEBULA DRIFT -->
+  <section id="nebula">
+    <div class="sec-head reveal">
+      <div class="no">02 — NEBULA DRIFT</div>
+      <h2>Move, and the<br>planets answer.</h2>
+      <p>Here the depth follows your hand instead of the scroll. Near worlds swing wide,
+         far ones barely stir — the same trick your own eyes use to judge distance.</p>
+    </div>
+    <div class="drift reveal" id="drift">
+      <div class="planet p2" data-mouse="26" aria-hidden="true"></div>
+      <div class="planet p1" data-mouse="44" aria-hidden="true"><span class="ring"></span></div>
+      <div class="planet p3" data-mouse="64" aria-hidden="true"></div>
+      <div class="planet p4" data-mouse="86" aria-hidden="true"></div>
+      <div class="drift-card" data-mouse="-14">
+        <h3>Drift controls</h3>
+        <p>Turn the depth up for a wilder ride, or ease it off for a calmer sky.
+           The slider steers every layer on this page.</p>
+        <div class="controls">
+          <label for="depthRange">PARALLAX DEPTH <output id="depthOut">1.0×</output></label>
+          <input id="depthRange" type="range" min="0" max="2" step="0.05" value="1"
+                 aria-label="Parallax depth multiplier">
+          <button id="shootBtn" type="button">✦ &nbsp;Send a shooting star</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSTELLATIONS -->
+  <section id="constellations">
+    <div class="sec-head reveal">
+      <div class="no">03 — CONSTELLATION MAP</div>
+      <h2>Old stories,<br>drawn in light.</h2>
+      <p>Pick a constellation and watch it redraw itself on the chart. These are the figures
+         sailors, farmers and storytellers have navigated by for thousands of years.</p>
+    </div>
+    <div class="map-wrap">
+      <div class="chart reveal">
+        <svg id="chartSvg" viewBox="0 0 800 540" role="img" aria-label="Interactive constellation chart"></svg>
+      </div>
+      <div class="side">
+        <div class="picker reveal" role="group" aria-label="Choose a constellation">
+          <button type="button" data-con="orion" aria-pressed="true"><b>Orion</b><span>THE HUNTER · WINTER</span></button>
+          <button type="button" data-con="cassiopeia" aria-pressed="false"><b>Cassiopeia</b><span>THE QUEEN · AUTUMN</span></button>
+          <button type="button" data-con="lyra" aria-pressed="false"><b>Lyra</b><span>THE LYRE · SUMMER</span></button>
+          <button type="button" data-con="ursa" aria-pressed="false"><b>Ursa Major</b><span>THE GREAT BEAR · SPRING</span></button>
+        </div>
+        <div class="info reveal" aria-live="polite">
+          <h3 id="infoName">Orion</h3>
+          <div class="latin" id="infoLatin">ORI · THE HUNTER</div>
+          <p id="infoText"></p>
+          <dl>
+            <dt>BEST SEEN</dt><dd id="infoSeason"></dd>
+            <dt>BRIGHTEST STAR</dt><dd id="infoStar"></dd>
+            <dt>LOOK FOR</dt><dd id="infoLook"></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECHNIQUE -->
+  <section aria-label="How the parallax is built">
+    <div class="sec-head reveal">
+      <div class="no">FIELD NOTES</div>
+      <h2>Three depths,<br>one night.</h2>
+    </div>
+    <div class="tech reveal">
+      <div><div class="n">DEPTH / 01</div><h3>Scroll parallax</h3>
+        <p>Hills, moon and headline travel at different rates as you scroll, so the hero
+           feels like a landscape you are descending into rather than a picture.</p></div>
+      <div><div class="n">DEPTH / 02</div><h3>Mouse parallax</h3>
+        <p>In the nebula, layers lean toward your cursor in proportion to their distance —
+           near planets swing, far ones drift, and the glass card floats above it all.</p></div>
+      <div><div class="n">DEPTH / 03</div><h3>A living starfield</h3>
+        <p>Hundreds of canvas stars twinkle on their own clocks, shift with scroll by depth,
+           and now and then one of them falls. Try the shooting-star button.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="kicker reveal">Nocturne · Part one of three</div>
+  <h2 class="reveal">Come look up.</h2>
+  <p class="reveal">The stars were the first parallax anyone ever noticed — near ones shifting
+     against far ones as the Earth moves. Everything on this page is just that, remembered.</p>
+  <div class="series reveal" aria-label="Parallax series">
+    <span class="now">✦ 01 · STARRY SKY</span>
+    <span>02 · FOREST — NEXT</span>
+    <span>03 · UNDERWATER — AFTER THAT</span>
+  </div>
+  <div class="foot-line">
+    <span>NOCTURNE — A PARALLAX PORTFOLIO PIECE</span>
+    <span>BUILT WITH CANVAS, SVG &amp; SCROLL</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var root = document.documentElement;
+  var running = !reduced, depth = 1;
+  var mx = 0, my = 0, tmx = 0, tmy = 0;           // eased mouse, -1..1
+  var scrollYPos = window.scrollY || 0;
+
+  /* ---------- starfield canvas ---------- */
+  var canvas = document.getElementById("sky"), ctx = canvas.getContext("2d");
+  var W = 0, H = 0, stars = [], meteors = [];
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  function buildStars(){
+    var count = Math.round(Math.min(420, Math.max(160, W * H / 5200)));
+    stars = [];
+    for (var i = 0; i < count; i++){
+      var d = Math.random();                        // 0 far … 1 near
+      stars.push({
+        x: Math.random(), y: Math.random(),
+        r: 0.4 + d * 1.5, d: d,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.4 + Math.random() * 1.4,
+        warm: Math.random() < 0.22
+      });
+    }
+  }
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildStars();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function shoot(){
+    meteors.push({
+      x: W * (0.25 + Math.random() * 0.65), y: H * Math.random() * 0.35,
+      vx: -(5 + Math.random() * 4), vy: 3.4 + Math.random() * 2.2,
+      life: 1
+    });
+  }
+  document.getElementById("shootBtn").addEventListener("click", function(){
+    shoot(); setTimeout(shoot, 260);
+  });
+
+  function drawSky(t){
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++){
+      var s = stars[i];
+      var tw = running ? 0.55 + 0.45 * Math.sin(t * 0.001 * s.speed + s.phase) : 0.85;
+      var px = s.x * W + mx * (4 + s.d * 26) * depth;
+      var span = H + 80;
+      var py = ((s.y * span - scrollYPos * (0.02 + s.d * 0.14) * depth) % span + span) % span - 40;
+      ctx.globalAlpha = (0.25 + s.d * 0.75) * tw;
+      ctx.fillStyle = s.warm ? "#ffe9bf" : "#e6ebff";
+      ctx.beginPath(); ctx.arc(px, py, s.r, 0, Math.PI * 2); ctx.fill();
+      if (s.d > 0.88){                              // sparkle cross on the nearest
+        ctx.globalAlpha *= 0.5; ctx.strokeStyle = "#e6ebff"; ctx.lineWidth = 0.7;
+        var L = s.r * 5;
+        ctx.beginPath();
+        ctx.moveTo(px - L, py); ctx.lineTo(px + L, py);
+        ctx.moveTo(px, py - L); ctx.lineTo(px, py + L);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    for (var m = meteors.length - 1; m >= 0; m--){
+      var mt = meteors[m];
+      var grad = ctx.createLinearGradient(mt.x, mt.y, mt.x - mt.vx * 16, mt.y - mt.vy * 16);
+      grad.addColorStop(0, "rgba(255,255,255," + (0.95 * mt.life) + ")");
+      grad.addColorStop(0.35, "rgba(127,216,220," + (0.55 * mt.life) + ")");
+      grad.addColorStop(1, "rgba(127,216,220,0)");
+      ctx.strokeStyle = grad; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(mt.x, mt.y);
+      ctx.lineTo(mt.x - mt.vx * 16, mt.y - mt.vy * 16); ctx.stroke();
+      mt.x += mt.vx; mt.y += mt.vy; mt.life -= 0.012;
+      if (mt.life <= 0 || mt.x < -160 || mt.y > H + 160) meteors.splice(m, 1);
+    }
+  }
+
+  /* ---------- parallax plumbing ---------- */
+  var speedEls = Array.prototype.slice.call(document.querySelectorAll("[data-speed]"));
+  var mouseEls = Array.prototype.slice.call(document.querySelectorAll("[data-mouse]"));
+  var heroCopy = document.getElementById("heroCopy");
+  var nebulas = document.querySelectorAll(".nebula");
+
+  window.addEventListener("pointermove", function(e){
+    tmx = (e.clientX / window.innerWidth - 0.5) * 2;
+    tmy = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+  window.addEventListener("scroll", function(){ scrollYPos = window.scrollY || 0; }, { passive: true });
+
+  function frame(t){
+    mx += (tmx - mx) * 0.045;
+    my += (tmy - my) * 0.045;
+    var hs = Math.min(scrollYPos, window.innerHeight * 1.1);
+    root.style.setProperty("--mx", (mx * (running ? 1 : 0)).toFixed(3));
+    root.style.setProperty("--my", (my * (running ? 1 : 0)).toFixed(3));
+    root.style.setProperty("--hs", (hs * (running ? 1 : 0)).toFixed(1));
+    root.style.setProperty("--depth", depth);
+    heroCopy.style.opacity = Math.max(0, 1 - hs / (window.innerHeight * 0.72));
+
+    nebulas[0].style.transform = "translate3d(" + (mx * 30 * depth) + "px," + (my * 22 * depth - scrollYPos * 0.03) + "px,0)";
+    nebulas[1].style.transform = "translate3d(" + (mx * -38 * depth) + "px," + (my * -26 * depth - scrollYPos * 0.05) + "px,0)";
+    nebulas[2].style.transform = "translate3d(" + (mx * 20 * depth) + "px," + (my * -16 * depth) + "px,0)";
+
+    for (var i = 0; i < mouseEls.length; i++){
+      var k = parseFloat(mouseEls[i].getAttribute("data-mouse")) * depth * (running ? 1 : 0);
+      mouseEls[i].style.transform = "translate3d(" + (mx * k) + "px," + (my * k * 0.72) + "px,0)";
+    }
+    if (running){
+      for (var j = 0; j < speedEls.length; j++){
+        var el = speedEls[j], r = el.parentElement.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > window.innerHeight + 80) continue;
+        var off = (r.top + r.height / 2 - window.innerHeight / 2) *
+                  parseFloat(el.getAttribute("data-speed")) * depth;
+        el.style.transform = "translate3d(0," + off.toFixed(1) + "px,0)";
+      }
+    }
+    drawSky(t);
+    if (running && Math.random() < 0.0016) shoot();   // occasional natural meteor
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* pause / resume */
+  var pauseBtn = document.getElementById("pauseBtn");
+  function setRunning(v){
+    running = v;
+    pauseBtn.setAttribute("aria-pressed", String(!v));
+    pauseBtn.innerHTML = v ? "❚❚&nbsp; MOTION" : "▶&nbsp; MOTION";
+    if (!v){
+      speedEls.forEach(function(el){ el.style.transform = ""; });
+      heroCopy.style.opacity = "";
+    }
+  }
+  pauseBtn.addEventListener("click", function(){ setRunning(!running); });
+  if (reduced) setRunning(false);
+
+  /* depth slider */
+  var range = document.getElementById("depthRange"), out = document.getElementById("depthOut");
+  range.addEventListener("input", function(){
+    depth = parseFloat(range.value);
+    out.textContent = depth.toFixed(2).replace(/0$/, "") + "×";
+  });
+
+  /* mini stars inside chapter scenes */
+  document.querySelectorAll(".mini-stars").forEach(function(box){
+    for (var i = 0; i < 46; i++){
+      var s = document.createElement("i"), sz = (Math.random() * 2 + 1).toFixed(1);
+      s.style.width = s.style.height = sz + "px";
+      s.style.left = (Math.random() * 100) + "%";
+      s.style.top = (Math.random() * 72) + "%";
+      s.style.opacity = (0.3 + Math.random() * 0.7).toFixed(2);
+      box.appendChild(s);
+    }
+  });
+
+  /* reveal on scroll */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){
+        en.target.classList.remove("pre");
+        en.target.classList.add("in");
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: "0px 0px 12% 0px" });
+  document.querySelectorAll(".reveal").forEach(function(el){
+    /* Only hide what starts below the fold, so content is never
+       trapped invisible if observation is delayed or unavailable. */
+    if (!reduced && el.getBoundingClientRect().top > window.innerHeight * 0.92){
+      el.classList.add("pre");
+      io.observe(el);
+    } else {
+      el.classList.add("in");
+    }
+  });
+  /* Safety net: nothing stays hidden for long. */
+  setTimeout(function(){
+    document.querySelectorAll(".reveal.pre").forEach(function(el){
+      if (el.getBoundingClientRect().top < window.innerHeight){
+        el.classList.remove("pre"); el.classList.add("in");
+      }
+    });
+  }, 2500);
+
+  /* ---------- constellation chart ---------- */
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.getElementById("chartSvg");
+  function el(name, attrs){
+    var n = document.createElementNS(NS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+  /* chart grid + background stars (seeded, stable) */
+  var seed = 42;
+  function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  for (var gx = 100; gx < 800; gx += 100)
+    svg.appendChild(el("line", { x1: gx, y1: 0, x2: gx, y2: 540, "class": "grid-line" }));
+  for (var gy = 90; gy < 540; gy += 90)
+    svg.appendChild(el("line", { x1: 0, y1: gy, x2: 800, y2: gy, "class": "grid-line" }));
+  for (var b = 0; b < 130; b++)
+    svg.appendChild(el("circle", {
+      cx: (rnd() * 800).toFixed(0), cy: (rnd() * 540).toFixed(0),
+      r: (0.6 + rnd() * 1.3).toFixed(1), "class": "bg-star", opacity: (0.25 + rnd() * 0.6).toFixed(2)
+    }));
+  var layer = el("g", {}); svg.appendChild(layer);
+
+  var CONS = {
+    orion: {
+      name: "Orion", latin: "ORI · THE HUNTER",
+      text: "The most recognisable figure in the winter sky: a hunter with a jewelled belt, " +
+            "a red supergiant for one shoulder and a blue supergiant for a foot. Nearly every " +
+            "culture that could see him gave him a name.",
+      season: "December – February evenings",
+      star: "Rigel, a blue supergiant ~860 light-years away",
+      look: "Three belt stars in a neat row, tilted across the south",
+      stars: [
+        ["Meissa", 400, 74, 3.4], ["Betelgeuse", 292, 128, 6], ["Bellatrix", 508, 138, 4.6],
+        ["Alnitak", 358, 278, 4.4], ["Alnilam", 400, 290, 4.8], ["Mintaka", 442, 302, 4.2],
+        ["Saiph", 326, 452, 4.4], ["Rigel", 492, 442, 6]
+      ],
+      links: [[0,1],[0,2],[1,3],[2,5],[3,4],[4,5],[3,6],[5,7]]
+    },
+    cassiopeia: {
+      name: "Cassiopeia", latin: "CAS · THE QUEEN",
+      text: "A vain queen from Greek myth, set in the sky on her throne and condemned to circle " +
+            "the pole forever — sometimes upright, sometimes hanging upside down. From northern " +
+            "latitudes she never sets at all.",
+      season: "Autumn evenings; circumpolar in the north",
+      star: "Schedar, an orange giant ~230 light-years away",
+      look: "A bold W (or M) of five stars opposite the Big Dipper",
+      stars: [
+        ["Caph", 116, 318, 4.6], ["Schedar", 258, 196, 5.4], ["Gamma Cas", 400, 296, 5],
+        ["Ruchbah", 542, 186, 4.6], ["Segin", 684, 272, 4.2]
+      ],
+      links: [[0,1],[1,2],[2,3],[3,4]]
+    },
+    lyra: {
+      name: "Lyra", latin: "LYR · THE LYRE",
+      text: "The lyre of Orpheus, whose music could charm stones. Small but mighty: it holds Vega, " +
+            "one of the brightest stars in the sky, and the Ring Nebula — a dying star's smoke ring, " +
+            "visible in a modest telescope.",
+      season: "June – September evenings",
+      star: "Vega, only 25 light-years away and dazzling",
+      look: "A brilliant blue-white star with a small parallelogram beneath it",
+      stars: [
+        ["Vega", 392, 104, 6.4], ["Epsilon", 330, 196, 3.6], ["Zeta", 442, 212, 3.8],
+        ["Sheliak", 356, 348, 4], ["Sulafat", 468, 366, 4.2]
+      ],
+      links: [[0,1],[0,2],[1,3],[2,4],[3,4]]
+    },
+    ursa: {
+      name: "Ursa Major", latin: "UMA · THE GREAT BEAR",
+      text: "The Great Bear, whose seven brightest stars form the Big Dipper — the signpost of the " +
+            "northern sky. Follow the two pointer stars at the bowl's edge and they lead straight " +
+            "to Polaris, the North Star.",
+      season: "Spring evenings; circumpolar in the north",
+      star: "Alioth, ~83 light-years away",
+      look: "A saucepan of seven stars wheeling around the pole",
+      stars: [
+        ["Alkaid", 104, 128, 4.4], ["Mizar", 212, 176, 4.8], ["Alioth", 322, 206, 5.2],
+        ["Megrez", 436, 182, 3.8], ["Phecda", 428, 300, 4.4], ["Merak", 566, 292, 4.8],
+        ["Dubhe", 574, 158, 5.2]
+      ],
+      links: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]
+    }
+  };
+
+  function drawCon(key){
+    var c = CONS[key];
+    while (layer.firstChild) layer.removeChild(layer.firstChild);
+    c.links.forEach(function(pair, i){
+      var a = c.stars[pair[0]], b2 = c.stars[pair[1]];
+      var line = el("line", { x1: a[1], y1: a[2], x2: b2[1], y2: b2[2], "class": "link" });
+      layer.appendChild(line);
+      var len = Math.hypot(b2[1] - a[1], b2[2] - a[2]);
+      line.style.strokeDasharray = len;
+      line.style.strokeDashoffset = reduced ? 0 : len;
+      if (!reduced){
+        line.getBoundingClientRect();
+        line.style.transition = "stroke-dashoffset .7s ease " + (i * 0.13) + "s";
+        line.style.strokeDashoffset = "0";
+      }
+    });
+    c.stars.forEach(function(s, i){
+      var halo = el("circle", { cx: s[1], cy: s[2], r: s[3] * 3.1, "class": "halo" });
+      var dot = el("circle", { cx: s[1], cy: s[2], r: s[3], "class": "star" });
+      var label = el("text", { x: s[1] + 14, y: s[2] - 10, "class": "label" });
+      label.textContent = s[0];
+      [halo, dot, label].forEach(function(n){
+        if (!reduced){
+          n.style.opacity = "0";
+          n.style.transition = "opacity .5s ease " + (0.15 + i * 0.13) + "s";
+          requestAnimationFrame(function(){ n.style.opacity = "1"; });
+        }
+        layer.appendChild(n);
+      });
+    });
+    document.getElementById("infoName").textContent = c.name;
+    document.getElementById("infoLatin").textContent = c.latin;
+    document.getElementById("infoText").textContent = c.text;
+    document.getElementById("infoSeason").textContent = c.season;
+    document.getElementById("infoStar").textContent = c.star;
+    document.getElementById("infoLook").textContent = c.look;
+    svg.setAttribute("aria-label", "Constellation chart showing " + c.name);
+  }
+  var buttons = document.querySelectorAll(".picker button");
+  buttons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      buttons.forEach(function(b2){ b2.setAttribute("aria-pressed", "false"); });
+      btn.setAttribute("aria-pressed", "true");
+      drawCon(btn.getAttribute("data-con"));
+    });
+  });
+  drawCon("orion");
+})();
+</script>
+</body>
+</html>

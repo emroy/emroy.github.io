@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Forge — Infrastructure Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d10; --bg2:#0e1116; --panel:#12161d; --panel2:#161c25; --panel3:#1b222e;
+  --line:#232b38; --line2:#2d3747;
+  --ink:#e8ecf2; --ink2:#a7b1c2; --ink3:#6e7a8d;
+  --ember:#ff6a2b; --ember2:#ff9a3d; --ember-dim:rgba(255,106,43,.14);
+  --green:#3ddc97; --green-dim:rgba(61,220,151,.12);
+  --amber:#ffb224; --amber-dim:rgba(255,178,36,.13);
+  --red:#ff5470; --red-dim:rgba(255,84,112,.13);
+  --blue:#5aa9ff; --blue-dim:rgba(90,169,255,.13);
+  --violet:#b18cff;
+  --radius:14px; --radius-s:9px;
+  --sidebar-w:238px; --topbar-h:60px;
+  --pad:22px; --cell-y:13px; --fs:14.5px;
+  --shadow:0 18px 50px rgba(0,0,0,.55);
+}
+body.compact{ --pad:14px; --cell-y:7px; --fs:13.5px; }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:
+    radial-gradient(900px 480px at 85% -10%, rgba(255,106,43,.07), transparent 60%),
+    radial-gradient(700px 500px at -10% 110%, rgba(90,169,255,.05), transparent 60%),
+    var(--bg);
+  color:var(--ink); font-family:"IBM Plex Sans",system-ui,sans-serif; font-size:var(--fs);
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none;min-height:36px}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px;border-radius:6px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+h1,h2,h3{font-family:"Archivo",sans-serif;margin:0;letter-spacing:-.01em}
+::selection{background:rgba(255,106,43,.35)}
+
+/* ---------- sidebar ---------- */
+.sidebar{
+  position:fixed; inset:0 auto 0 0; width:var(--sidebar-w); z-index:60;
+  background:linear-gradient(180deg,#10141b,#0c0f14); border-right:1px solid var(--line);
+  display:flex; flex-direction:column; transition:width .25s ease, transform .25s ease;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:18px 18px 14px;min-height:var(--topbar-h)}
+.brand-mark{
+  width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#ff7a33,#e84e0c); box-shadow:0 6px 18px rgba(255,106,43,.35), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.brand-mark svg{width:21px;height:21px}
+.brand-name{font-family:"Archivo";font-weight:800;font-size:19px;letter-spacing:.14em}
+.brand-sub{font-size:10.5px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;margin-top:1px}
+.nav{padding:8px 12px;display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto}
+.nav-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);padding:14px 10px 6px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:10px;border-radius:10px;width:100%;
+  color:var(--ink2);font-weight:500;text-align:left;position:relative;transition:background .15s,color .15s;
+}
+.nav-item svg{width:19px;height:19px;flex:none}
+.nav-item:hover{background:var(--panel2);color:var(--ink)}
+.nav-item.active{background:var(--ember-dim);color:#ffb287}
+.nav-item.active::before{content:"";position:absolute;left:-12px;top:20%;height:60%;width:3px;border-radius:3px;background:var(--ember)}
+.nav-badge{margin-left:auto;font-family:"IBM Plex Mono";font-size:11px;padding:1px 7px;border-radius:99px;background:var(--panel3);color:var(--ink2);border:1px solid var(--line)}
+.nav-badge.alert{background:var(--red-dim);color:var(--red);border-color:rgba(255,84,112,.35)}
+.sidebar-foot{padding:14px;border-top:1px solid var(--line)}
+.env-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.env-card .row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.green{background:var(--green);box-shadow:0 0 8px rgba(61,220,151,.8)}
+.dot.amber{background:var(--amber);box-shadow:0 0 8px rgba(255,178,36,.8)}
+.dot.red{background:var(--red);box-shadow:0 0 8px rgba(255,84,112,.8)}
+.dot.blue{background:var(--blue);box-shadow:0 0 8px rgba(90,169,255,.8)}
+.dot.grey{background:var(--ink3)}
+.pulse{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.user-chip{display:flex;align-items:center;gap:10px;padding:12px 4px 2px}
+.avatar{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:"Archivo";font-weight:700;font-size:13px;color:#14100c;background:linear-gradient(145deg,#ffc46b,#ff7a33)}
+.user-chip .nm{font-weight:600;font-size:13.5px;line-height:1.2}
+.user-chip .rl{font-size:11.5px;color:var(--ink3)}
+
+body.collapsed .sidebar{width:70px}
+body.collapsed .brand-name,body.collapsed .brand-sub,body.collapsed .nav-item span.lbl,
+body.collapsed .nav-label,body.collapsed .nav-badge,body.collapsed .env-card,body.collapsed .user-chip .who{display:none}
+body.collapsed .nav-item{justify-content:center;padding:11px 0}
+body.collapsed .brand{justify-content:center;padding-left:0;padding-right:0}
+body.collapsed .user-chip{justify-content:center}
+.scrim{position:fixed;inset:0;background:rgba(4,6,9,.65);backdrop-filter:blur(2px);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.show{opacity:1;pointer-events:auto}
+
+/* ---------- main / topbar ---------- */
+.main{margin-left:var(--sidebar-w);transition:margin .25s ease;min-height:100vh;display:flex;flex-direction:column}
+body.collapsed .main{margin-left:70px}
+.topbar{
+  position:sticky;top:0;z-index:40;height:var(--topbar-h);display:flex;align-items:center;gap:12px;
+  padding:0 var(--pad);background:rgba(11,13,16,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+}
+.icon-btn{
+  width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--ink2);
+  border:1px solid transparent;transition:background .15s,color .15s,border-color .15s;position:relative;
+}
+.icon-btn:hover{background:var(--panel2);color:var(--ink);border-color:var(--line)}
+.icon-btn svg{width:19px;height:19px}
+.icon-btn .ping{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--ember)}
+.crumbs{display:flex;align-items:center;gap:8px;color:var(--ink3);font-size:13.5px;white-space:nowrap}
+.crumbs b{color:var(--ink);font-weight:600}
+.search-trigger{
+  margin-left:auto;display:flex;align-items:center;gap:9px;height:38px;padding:0 12px;min-width:210px;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink3);font-size:13.5px;
+  transition:border-color .15s;
+}
+.search-trigger:hover{border-color:var(--line2);color:var(--ink2)}
+.search-trigger svg{width:16px;height:16px}
+.search-trigger kbd{margin-left:auto;font-family:"IBM Plex Mono";font-size:11px;background:var(--panel3);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--ink2)}
+.sample-badge{
+  flex:none;font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--amber);background:var(--amber-dim);border:1px solid rgba(255,178,36,.35);
+  padding:5px 10px;border-radius:99px;
+}
+.clock{font-family:"IBM Plex Mono";font-size:12.5px;color:var(--ink3);white-space:nowrap}
+.clock b{color:var(--ink2);font-weight:500}
+
+.content{padding:var(--pad);max-width:1440px;width:100%;margin:0 auto;flex:1}
+.view{display:none;animation:viewIn .3s ease both}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin:4px 0 20px}
+.page-head h1{font-size:clamp(24px,3.4vw,32px);font-weight:800}
+.page-head p{margin:5px 0 0;color:var(--ink2);max-width:560px;line-height:1.5}
+.head-actions{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;
+  font-weight:600;font-size:13.5px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);
+  transition:background .15s,border-color .15s,transform .1s;
+}
+.btn:hover{background:var(--panel3);border-color:#3a4659}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:16px;height:16px}
+.btn.primary{background:linear-gradient(180deg,#ff7a33,#f0560f);border-color:#ff8a4d;color:#fff;box-shadow:0 6px 18px rgba(255,106,43,.28)}
+.btn.primary:hover{background:linear-gradient(180deg,#ff8642,#f9611a)}
+.btn.danger{color:var(--red);border-color:rgba(255,84,112,.4);background:var(--red-dim)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink2)}
+.btn.ghost:hover{background:var(--panel2);color:var(--ink)}
+.btn[aria-pressed="true"]{background:var(--ember-dim);border-color:rgba(255,106,43,.45);color:#ffb287}
+
+/* ---------- panels & kpis ---------- */
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad)}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
+.panel-head h2{font-size:16.5px;font-weight:700}
+.panel-head .sub{color:var(--ink3);font-size:12.5px;margin-top:2px}
+.panel-head .spacer{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kpi{position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,var(--accent,var(--ember)),transparent);opacity:.55}
+.kpi .label{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:7px}
+.kpi .value{font-family:"Archivo";font-size:clamp(26px,3vw,34px);font-weight:800;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .value small{font-size:14px;color:var(--ink3);font-weight:600}
+.delta{font-family:"IBM Plex Mono";font-size:12px;padding:2px 7px;border-radius:99px}
+.delta.up{color:var(--green);background:var(--green-dim)}
+.delta.down{color:var(--red);background:var(--red-dim)}
+.delta.flat{color:var(--ink2);background:var(--panel3)}
+.kpi .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.kpi .note{font-size:12px;color:var(--ink3)}
+.spark{flex:none}
+
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{height:32px;padding:0 13px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--ink3);transition:all .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--panel3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.seg.ember button[aria-pressed="true"]{background:var(--ember-dim);color:#ffb287;box-shadow:inset 0 0 0 1px rgba(255,106,43,.4)}
+
+.chart-wrap{position:relative}
+.chart-wrap svg{display:block;width:100%;height:auto}
+.chart-tip{
+  position:absolute;pointer-events:none;background:#1d2531;border:1px solid var(--line2);border-radius:9px;
+  padding:8px 11px;font-size:12px;box-shadow:var(--shadow);opacity:0;transition:opacity .12s;z-index:5;white-space:nowrap;
+}
+.chart-tip .t{color:var(--ink3);font-family:"IBM Plex Mono";font-size:11px}
+.chart-tip .v{font-family:"Archivo";font-weight:700;font-size:15px;margin-top:1px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+
+.two-col{grid-template-columns:1.9fr 1fr;margin-bottom:16px}
+.health-ring{display:flex;align-items:center;gap:18px}
+.ring-num{font-family:"Archivo";font-size:30px;font-weight:800}
+.health-rows{flex:1;display:flex;flex-direction:column;gap:9px;font-size:13px}
+.health-rows .r{display:flex;align-items:center;gap:9px;color:var(--ink2)}
+.health-rows .r b{margin-left:auto;font-family:"IBM Plex Mono";color:var(--ink);font-weight:500}
+
+.svc-grid{grid-template-columns:repeat(auto-fill,minmax(252px,1fr))}
+.svc-card{
+  text-align:left;width:100%;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px;transition:border-color .15s,transform .15s;
+}
+.svc-card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.svc-top{display:flex;align-items:center;gap:9px}
+.svc-name{font-family:"IBM Plex Mono";font-weight:600;font-size:14px}
+.svc-meta{color:var(--ink3);font-size:12px;margin-top:3px}
+.svc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.svc-stats .s .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.svc-stats .s .v{font-family:"IBM Plex Mono";font-size:13.5px;margin-top:2px}
+.meter{height:5px;border-radius:99px;background:var(--panel3);overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ember2),var(--ember));transition:width .6s ease}
+.meter-row{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-top:6px;font-family:"IBM Plex Mono"}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.green{color:var(--green);background:var(--green-dim)}
+.pill.amber{color:var(--amber);background:var(--amber-dim)}
+.pill.red{color:var(--red);background:var(--red-dim)}
+.pill.blue{color:var(--blue);background:var(--blue-dim)}
+.pill.grey{color:var(--ink2);background:var(--panel3)}
+.pill.violet{color:var(--violet);background:rgba(177,140,255,.13)}
+.pill.plain::before{display:none}
+
+/* ---------- tables & toolbars ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.field{
+  display:flex;align-items:center;gap:9px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:10px;padding:0 12px;height:40px;flex:1;min-width:200px;max-width:380px;transition:border-color .15s;
+}
+.field:focus-within{border-color:var(--ember)}
+.field svg{width:16px;height:16px;color:var(--ink3);flex:none}
+.field input{background:none;border:none;outline:none;width:100%;height:100%;color:var(--ink)}
+.field input::placeholder{color:var(--ink3)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font-size:13px;font-weight:500;transition:all .15s}
+.chip:hover{border-color:var(--line2);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ember-dim);border-color:rgba(255,106,43,.5);color:#ffb287}
+.count-note{margin-left:auto;color:var(--ink3);font-size:12.5px;font-family:"IBM Plex Mono"}
+
+table{width:100%;border-collapse:collapse}
+thead th{
+  text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);
+  padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap;
+}
+th button.sort{display:inline-flex;align-items:center;gap:5px;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;min-height:32px;padding:0}
+th button.sort:hover{color:var(--ink)}
+th button.sort .arr{font-size:9px;color:var(--ember)}
+tbody td{padding:var(--cell-y) 12px;border-bottom:1px solid rgba(35,43,56,.6);vertical-align:middle}
+tbody tr{transition:background .12s}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover{background:rgba(255,255,255,.025)}
+td .main-line{font-weight:600}
+td .sub-line{color:var(--ink3);font-size:12px;margin-top:1px}
+.hash{font-family:"IBM Plex Mono";font-size:12px;color:var(--blue);background:var(--blue-dim);padding:2px 7px;border-radius:6px}
+.empty{padding:44px 20px;text-align:center;color:var(--ink3)}
+.empty h3{color:var(--ink2);font-size:16px;margin-bottom:6px}
+.empty .btn{margin-top:14px}
+
+/* ---------- activity ---------- */
+.feed{display:flex;flex-direction:column}
+.feed-item{display:flex;gap:14px;padding:14px 6px;border-bottom:1px solid rgba(35,43,56,.6)}
+.feed-item:last-child{border-bottom:none}
+.feed-ic{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--panel3);color:var(--ink2)}
+.feed-ic svg{width:17px;height:17px}
+.feed-ic.green{background:var(--green-dim);color:var(--green)}
+.feed-ic.red{background:var(--red-dim);color:var(--red)}
+.feed-ic.amber{background:var(--amber-dim);color:var(--amber)}
+.feed-ic.blue{background:var(--blue-dim);color:var(--blue)}
+.feed-body{flex:1;min-width:0}
+.feed-body .msg{line-height:1.45}
+.feed-body .msg b{font-weight:600}
+.feed-body .meta{color:var(--ink3);font-size:12px;margin-top:3px;font-family:"IBM Plex Mono"}
+
+/* ---------- drawer ---------- */
+.drawer-wrap{position:fixed;inset:0;z-index:80;pointer-events:none;visibility:hidden;transition:visibility 0s .32s}
+.drawer-wrap.open{visibility:visible;transition:none}
+.drawer-scrim{position:absolute;inset:0;background:rgba(4,6,9,.6);opacity:0;transition:opacity .25s}
+.drawer{
+  position:absolute;top:0;right:0;height:100%;width:min(440px,94vw);background:#10141b;
+  border-left:1px solid var(--line2);box-shadow:var(--shadow);transform:translateX(102%);
+  transition:transform .3s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+.drawer-wrap.open{pointer-events:auto}
+.drawer-wrap.open .drawer-scrim{opacity:1}
+.drawer-wrap.open .drawer{transform:none}
+.drawer-head{padding:20px 22px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.drawer-head h2{font-size:20px;font-weight:800;word-break:break-word}
+.drawer-head .sub{color:var(--ink3);font-size:12.5px;margin-top:4px;font-family:"IBM Plex Mono"}
+.drawer-body{flex:1;overflow-y:auto;padding:20px 22px}
+.drawer-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;gap:9px;flex-wrap:wrap;background:var(--bg2)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-bottom:22px}
+.kv .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.kv .v{font-family:"IBM Plex Mono";font-size:13.5px;margin-top:3px;word-break:break-word}
+.drawer h3.sec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:0 0 12px;font-family:"IBM Plex Sans";font-weight:600}
+.timeline{list-style:none;margin:0 0 22px;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--line2)}
+.timeline li{position:relative;padding:0 0 14px 24px;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.timeline li::before{content:"";position:absolute;left:1px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--panel3);border:2px solid var(--ink3)}
+.timeline li.done::before{background:var(--green);border-color:var(--green)}
+.timeline li.bad::before{background:var(--red);border-color:var(--red)}
+.timeline li.now::before{background:var(--ember);border-color:var(--ember)}
+.timeline .when{display:block;font-family:"IBM Plex Mono";font-size:11px;color:var(--ink3);margin-top:2px}
+.scale-row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:22px}
+.scale-row .n{font-family:"Archivo";font-size:22px;font-weight:800;min-width:34px;text-align:center}
+.step-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);font-size:18px;display:grid;place-items:center}
+.step-btn:hover{background:var(--panel3)}
+
+/* ---------- palette / toast ---------- */
+.palette-wrap{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(4,6,9,.66);backdrop-filter:blur(3px)}
+.palette-wrap.open{display:flex}
+.palette{width:min(560px,100%);background:#141a23;border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;animation:viewIn .18s ease both}
+.palette .p-field{display:flex;align-items:center;gap:11px;padding:6px 16px;border-bottom:1px solid var(--line)}
+.palette .p-field svg{width:18px;height:18px;color:var(--ink3)}
+.palette input{flex:1;background:none;border:none;outline:none;height:52px;font-size:16px;color:var(--ink)}
+.palette-list{max-height:46vh;overflow-y:auto;padding:8px}
+.p-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:10px;color:var(--ink2)}
+.p-item svg{width:17px;height:17px;flex:none;color:var(--ink3)}
+.p-item .hint{margin-left:auto;font-size:11px;color:var(--ink3);font-family:"IBM Plex Mono"}
+.p-item.sel{background:var(--ember-dim);color:var(--ink)}
+.p-item.sel svg{color:var(--ember2)}
+.p-empty{padding:26px;text-align:center;color:var(--ink3)}
+
+.toast-zone{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:100;display:flex;flex-direction:column;gap:9px;align-items:center;width:min(480px,92vw)}
+.toast{
+  display:flex;align-items:center;gap:12px;width:100%;background:#1c242f;border:1px solid var(--line2);
+  border-radius:13px;padding:13px 16px;box-shadow:var(--shadow);animation:toastIn .28s cubic-bezier(.32,.72,.24,1) both;font-size:13.5px;
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.toast.out{opacity:0;transform:translateY(8px);transition:all .25s}
+.toast .msg{flex:1;line-height:1.4}
+.toast .undo{color:var(--ember2);font-weight:700;padding:6px 10px;border-radius:8px}
+.toast .undo:hover{background:var(--ember-dim)}
+
+.footer{padding:8px var(--pad) 26px;color:var(--ink3);font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px 20px;max-width:1440px;margin:0 auto;width:100%}
+.footer .mono{font-size:11.5px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){ .kpis{grid-template-columns:repeat(2,1fr)} .two-col{grid-template-columns:1fr} }
+@media (max-width:860px){
+  .sidebar{display:none;width:min(280px,86vw);box-shadow:var(--shadow)}
+  body.nav-open .sidebar{display:flex}
+  #btn-collapse{display:none}
+  body.collapsed .sidebar{width:min(280px,86vw)}
+  body.collapsed .brand-name,body.collapsed .brand-sub,body.collapsed .nav-item span.lbl,
+  body.collapsed .nav-label,body.collapsed .nav-badge,body.collapsed .env-card,body.collapsed .user-chip .who{display:revert}
+  body.collapsed .nav-item{justify-content:flex-start;padding:10px}
+  .main,body.collapsed .main{margin-left:0}
+  .search-trigger{min-width:0;flex:1}
+  .search-trigger .st-label,.search-trigger kbd{display:none}
+  .clock{display:none}
+  .crumbs .root{display:none}
+}
+@media (max-width:640px){
+  :root{--pad:16px}
+  .kpis{grid-template-columns:1fr 1fr;gap:11px}
+  .kpi .value{font-size:24px}
+  .kpi .spark{display:none}
+  .delta{white-space:nowrap}
+  .sample-badge{display:none}
+  .head-actions{margin-left:0;width:100%}
+  .head-actions .btn{flex:1;justify-content:center}
+  .count-note{margin-left:0;width:100%}
+  thead{display:none}
+  tbody tr{display:block;padding:12px 4px;border-bottom:1px solid var(--line)}
+  tbody td{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:none;padding:5px 8px;text-align:right}
+  tbody td::before{content:attr(data-label);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);text-align:left;flex:none}
+  tbody td:first-child{padding-bottom:9px}
+  tbody td:first-child::before{display:none}
+  tbody td:first-child{text-align:left}
+  .health-ring{flex-direction:column;align-items:flex-start}
+  .kv{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-anvil" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h13l5-3c-.6 3.4-2.4 5.4-5 6H13v3h3v3H8v-3h3v-3H6c-1.7 0-3-1.3-3-3Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15c5-3.5 7-8.5 7-12-3.5 0-8.5 2-12 7l-3 8 8-3Z"/><path d="M9 12 4.5 10.5C6 8 8.5 6 11 5M12 15l1.5 4.5c2.5-1.5 4.5-4 5.5-6.5"/><circle cx="14.5" cy="9.5" r="1.6"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.5M12 17.4h.01"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5 4 9.5 8.5 14"/><path d="M4 9.5h9a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></symbol>
+    <symbol id="i-density" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 10.5h16M4 15h16M4 19.5h16"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M6.8 10 5.6 12l1.2 2"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.2-4.2"/><path d="M3 19h18"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.8L12 3Z"/><path d="m9 11.8 2.2 2.2 4-4.2"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c4.4 0 7.5-3 7.5-7.2 0-3-1.8-5-3.4-6.8C14.5 5.2 13.4 3.6 13.2 2c-2.7 1.8-4.4 4.3-4.5 7-.8-.6-1.4-1.4-1.8-2.4C5.6 8.2 4.5 10.4 4.5 13 4.5 17.6 7.7 21 12 21Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13.5 6 19.5 12l-6 6"/></symbol>
+  </defs>
+</svg>
+
+<div class="scrim" id="scrim"></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Primary">
+  <div class="brand">
+    <div class="brand-mark"><svg><use href="#i-anvil"/></svg></div>
+    <div><div class="brand-name">FORGE</div><div class="brand-sub">Infra console</div></div>
+  </div>
+  <nav class="nav" id="nav">
+    <div class="nav-label">Operate</div>
+    <button class="nav-item active" data-view="overview"><svg><use href="#i-grid"/></svg><span class="lbl">Overview</span></button>
+    <button class="nav-item" data-view="deploys"><svg><use href="#i-rocket"/></svg><span class="lbl">Deploys</span><span class="nav-badge" id="badge-deploys">2 live</span></button>
+    <button class="nav-item" data-view="services"><svg><use href="#i-server"/></svg><span class="lbl">Services</span><span class="nav-badge alert" id="badge-services">1 alert</span></button>
+    <div class="nav-label">Observe</div>
+    <button class="nav-item" data-view="activity"><svg><use href="#i-activity"/></svg><span class="lbl">Activity</span></button>
+    <button class="nav-item" data-view="alerts"><svg><use href="#i-bell"/></svg><span class="lbl">Alerts</span><span class="nav-badge alert" id="badge-alerts">3</span></button>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="env-card">
+      <div class="row"><span class="dot amber pulse" id="env-dot"></span><b style="color:var(--ink)">production</b><span class="mono" style="margin-left:auto;font-size:11px">eu-west</span></div>
+      <div class="row" style="margin-top:7px;font-size:12px" id="env-line">1 service degraded</div>
+    </div>
+    <div class="user-chip">
+      <div class="avatar">RS</div>
+      <div class="who"><div class="nm">Ryan S.</div><div class="rl">Platform admin</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="icon-btn" id="btn-menu" aria-label="Open navigation"><svg><use href="#i-menu"/></svg></button>
+    <button class="icon-btn" id="btn-collapse" aria-label="Collapse sidebar" aria-pressed="false"><svg><use href="#i-collapse"/></svg></button>
+    <nav class="crumbs" aria-label="Breadcrumb"><span class="root">Forge&nbsp;/</span><b id="crumb">Overview</b></nav>
+    <button class="search-trigger" id="btn-palette" aria-label="Search or jump to">
+      <svg><use href="#i-search"/></svg><span class="st-label">Search services, deploys…</span><kbd>⌘K</kbd>
+    </button>
+    <span class="sample-badge">Sample data</span>
+    <span class="clock"><b id="clock">--:--:--</b> UTC</span>
+    <button class="icon-btn" id="btn-density" aria-label="Toggle compact density" aria-pressed="false" title="Density"><svg><use href="#i-density"/></svg></button>
+    <button class="icon-btn" id="btn-bell" aria-label="Open alerts"><svg><use href="#i-bell"/></svg><span class="ping" id="bell-ping"></span></button>
+  </header>
+
+  <main class="content">
+
+    <!-- ============ OVERVIEW ============ -->
+    <section class="view active" id="view-overview">
+      <div class="page-head">
+        <div>
+          <h1>Production at a glance</h1>
+          <p>Throughput, deploys and service health for the eu-west fleet. Everything on this page is sample data for demonstration.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="btn-live" aria-pressed="true"><svg><use href="#i-pause"/></svg><span>Live</span></button>
+          <button class="btn primary" id="btn-new-deploy"><svg><use href="#i-rocket"/></svg>New deploy</button>
+        </div>
+      </div>
+
+      <div class="grid kpis" id="kpis"></div>
+
+      <div class="grid two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h2 id="chart-title">Throughput</h2><div class="sub" id="chart-sub">Requests per minute · all services</div></div>
+            <div class="spacer">
+              <div class="seg ember" id="metric-seg" role="group" aria-label="Metric">
+                <button data-metric="req" aria-pressed="true">Requests</button>
+                <button data-metric="err" aria-pressed="false">Errors</button>
+                <button data-metric="lat" aria-pressed="false">Latency</button>
+              </div>
+              <div class="seg" id="range-seg" role="group" aria-label="Time range">
+                <button data-range="1h" aria-pressed="false">1h</button>
+                <button data-range="6h" aria-pressed="true">6h</button>
+                <button data-range="24h" aria-pressed="false">24h</button>
+                <button data-range="7d" aria-pressed="false">7d</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-wrap">
+            <div id="chart"></div>
+            <div class="chart-tip" id="chart-tip"></div>
+          </div>
+          <div class="legend" style="margin-top:12px">
+            <span><i style="background:var(--ember)"></i><span id="legend-main">Current period</span></span>
+            <span><i style="background:var(--ink3)"></i>Previous period</span>
+            <span class="mono" id="chart-peak" style="margin-left:auto;color:var(--ink3)"></span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h2>Fleet health</h2><div class="sub">10 services · 3 regions</div></div></div>
+          <div class="health-ring">
+            <div id="ring"></div>
+            <div class="health-rows" id="health-rows"></div>
+          </div>
+          <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px" id="health-alert"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Latest deploys</h2><div class="sub">Most recent activity across environments</div></div>
+          <div class="spacer"><button class="btn ghost" data-goto="deploys">View all deploys<svg><use href="#i-arrow"/></svg></button></div>
+        </div>
+        <div id="mini-deploys"></div>
+      </div>
+    </section>
+
+    <!-- ============ DEPLOYS ============ -->
+    <section class="view" id="view-deploys">
+      <div class="page-head">
+        <div>
+          <h1>Deploys</h1>
+          <p>Every build shipped to staging and production. Open a deploy to inspect it, roll it back, or promote it.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="btn-export"><svg><use href="#i-arrow"/></svg>Export CSV</button>
+          <button class="btn primary" id="btn-new-deploy-2"><svg><use href="#i-rocket"/></svg>New deploy</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <label class="field"><svg><use href="#i-search"/></svg>
+            <input id="deploy-search" type="search" placeholder="Search service, branch, commit, author…" aria-label="Search deploys">
+          </label>
+          <div class="chips" id="deploy-status-chips" role="group" aria-label="Filter by status">
+            <button class="chip" data-status="all" aria-pressed="true">All</button>
+            <button class="chip" data-status="running" aria-pressed="false">Running</button>
+            <button class="chip" data-status="success" aria-pressed="false">Succeeded</button>
+            <button class="chip" data-status="failed" aria-pressed="false">Failed</button>
+            <button class="chip" data-status="rolled back" aria-pressed="false">Rolled back</button>
+          </div>
+          <div class="chips" id="deploy-env-chips" role="group" aria-label="Filter by environment">
+            <button class="chip" data-env="all" aria-pressed="true">All envs</button>
+            <button class="chip" data-env="production" aria-pressed="false">Production</button>
+            <button class="chip" data-env="staging" aria-pressed="false">Staging</button>
+          </div>
+          <span class="count-note" id="deploy-count"></span>
+        </div>
+        <div id="deploy-table"></div>
+      </div>
+    </section>
+
+    <!-- ============ SERVICES ============ -->
+    <section class="view" id="view-services">
+      <div class="page-head">
+        <div>
+          <h1>Services</h1>
+          <p>Health, latency and capacity for every running service. Open one to scale it, restart it, or silence its alerts.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="btn-svc-view" aria-pressed="false"><svg><use href="#i-grid"/></svg><span>Card view</span></button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="field"><svg><use href="#i-search"/></svg>
+          <input id="svc-search" type="search" placeholder="Search services or owners…" aria-label="Search services">
+        </label>
+        <div class="chips" id="svc-health-chips" role="group" aria-label="Filter by health">
+          <button class="chip" data-health="all" aria-pressed="true">All</button>
+          <button class="chip" data-health="healthy" aria-pressed="false">Healthy</button>
+          <button class="chip" data-health="degraded" aria-pressed="false">Degraded</button>
+          <button class="chip" data-health="down" aria-pressed="false">Down</button>
+        </div>
+        <span class="count-note" id="svc-count"></span>
+      </div>
+      <div id="svc-body"></div>
+    </section>
+
+    <!-- ============ ACTIVITY ============ -->
+    <section class="view" id="view-activity">
+      <div class="page-head">
+        <div>
+          <h1>Activity</h1>
+          <p>An audit trail of deploys, scaling events, alerts and operator actions across the fleet.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <label class="field"><svg><use href="#i-search"/></svg>
+            <input id="act-search" type="search" placeholder="Search events…" aria-label="Search activity">
+          </label>
+          <div class="chips" id="act-chips" role="group" aria-label="Filter by type">
+            <button class="chip" data-level="all" aria-pressed="true">All events</button>
+            <button class="chip" data-level="deploy" aria-pressed="false">Deploys</button>
+            <button class="chip" data-level="alert" aria-pressed="false">Alerts</button>
+            <button class="chip" data-level="scale" aria-pressed="false">Scaling</button>
+            <button class="chip" data-level="system" aria-pressed="false">System</button>
+          </div>
+          <span class="count-note" id="act-count"></span>
+        </div>
+        <div class="feed" id="feed"></div>
+      </div>
+    </section>
+
+    <!-- ============ ALERTS ============ -->
+    <section class="view" id="view-alerts">
+      <div class="page-head">
+        <div>
+          <h1>Alerts</h1>
+          <p>Firing and acknowledged alerts. Acknowledge one to take ownership, or resolve it once the cause is fixed.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="btn-ack-all"><svg><use href="#i-check"/></svg>Acknowledge all</button>
+        </div>
+      </div>
+      <div class="panel"><div id="alert-list"></div></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span><b style="color:var(--ink2)">Forge</b> — portfolio admin concept. All names, metrics and events are sample data.</span>
+    <span class="mono" id="foot-updated"></span>
+    <span class="mono">Press ⌘K to jump anywhere</span>
+  </footer>
+</div>
+
+<!-- drawer -->
+<div class="drawer-wrap" id="drawer-wrap" aria-hidden="true">
+  <div class="drawer-scrim" id="drawer-scrim"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <div style="flex:1;min-width:0">
+        <h2 id="drawer-title">—</h2>
+        <div class="sub" id="drawer-sub">—</div>
+      </div>
+      <span id="drawer-pill"></span>
+      <button class="icon-btn" id="drawer-close" aria-label="Close details"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-foot" id="drawer-foot"></div>
+  </aside>
+</div>
+
+<!-- command palette -->
+<div class="palette-wrap" id="palette-wrap" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="palette">
+    <div class="p-field"><svg><use href="#i-search"/></svg>
+      <input id="palette-input" type="text" placeholder="Jump to a view, service or deploy…" autocomplete="off">
+      <kbd class="mono" style="font-size:11px;color:var(--ink3)">esc</kbd>
+    </div>
+    <div class="palette-list" id="palette-list"></div>
+  </div>
+</div>
+
+<div class="toast-zone" id="toast-zone" aria-live="polite"></div>
+<script>
+"use strict";
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const fmt = n => n.toLocaleString("en-GB");
+
+/* ---------------- sample data ---------------- */
+let services = [
+  {name:"api-gateway",    health:"healthy",  version:"v4.18.2", region:"eu-west-1", owner:"platform",  uptime:"99.99%", p95:142, err:0.12, instances:12, cpu:46, mem:58, rps:2840, silenced:false},
+  {name:"auth-service",   health:"healthy",  version:"v2.7.0",  region:"eu-west-1", owner:"identity",  uptime:"99.98%", p95:96,  err:0.05, instances:6,  cpu:31, mem:44, rps:910,  silenced:false},
+  {name:"checkout",       health:"degraded", version:"v6.3.1",  region:"eu-west-1", owner:"commerce",  uptime:"99.71%", p95:612, err:2.84, instances:8,  cpu:83, mem:71, rps:640,  silenced:false},
+  {name:"billing-core",   health:"healthy",  version:"v3.11.4", region:"eu-west-2", owner:"commerce",  uptime:"99.97%", p95:188, err:0.21, instances:5,  cpu:39, mem:52, rps:380,  silenced:false},
+  {name:"search-indexer", health:"healthy",  version:"v1.24.0", region:"eu-west-2", owner:"discovery", uptime:"99.95%", p95:264, err:0.34, instances:9,  cpu:64, mem:77, rps:1120, silenced:false},
+  {name:"media-pipeline", health:"healthy",  version:"v5.2.3",  region:"us-east-1", owner:"content",   uptime:"99.93%", p95:340, err:0.47, instances:14, cpu:72, mem:63, rps:520,  silenced:false},
+  {name:"notifications",  health:"healthy",  version:"v2.19.1", region:"eu-west-1", owner:"platform",  uptime:"99.99%", p95:78,  err:0.03, instances:4,  cpu:22, mem:35, rps:760,  silenced:false},
+  {name:"ledger",         health:"healthy",  version:"v7.0.2",  region:"eu-west-2", owner:"commerce",  uptime:"100%",   p95:121, err:0.01, instances:3,  cpu:28, mem:49, rps:210,  silenced:false},
+  {name:"cache-proxy",    health:"healthy",  version:"v1.9.6",  region:"eu-west-1", owner:"platform",  uptime:"99.99%", p95:18,  err:0.02, instances:10, cpu:35, mem:81, rps:4210, silenced:false},
+  {name:"worker-queue",   health:"down",     version:"v3.4.0",  region:"us-east-1", owner:"content",   uptime:"98.62%", p95:0,   err:100,  instances:0,  cpu:0,  mem:0,  rps:0,    silenced:false},
+];
+let deploys = [
+  {id:"dpl_9f2ka", service:"checkout",       branch:"fix/payment-retry",   commit:"a41c9e2", msg:"Retry payment intents with backoff", env:"production", status:"running",     mins:4,    dur:"—",      author:"M. Okafor"},
+  {id:"dpl_9f2j7", service:"api-gateway",    branch:"main",                commit:"7bd03f1", msg:"Raise rate-limit ceiling for partners", env:"production", status:"success", mins:26,   dur:"3m 12s", author:"R. Silva"},
+  {id:"dpl_9f2h1", service:"search-indexer", branch:"feat/fuzzy-ranking",  commit:"c98aa04", msg:"Fuzzy ranking v2 behind flag", env:"staging",    status:"success",     mins:58,   dur:"5m 41s", author:"J. Lindqvist"},
+  {id:"dpl_9f2f9", service:"worker-queue",   branch:"main",                commit:"51e77b8", msg:"Bump queue driver to 3.4", env:"production", status:"failed",      mins:94,   dur:"1m 08s", author:"T. Nguyen"},
+  {id:"dpl_9f2e3", service:"auth-service",   branch:"main",                commit:"d20b6a9", msg:"Rotate signing keys", env:"production", status:"success",     mins:142,  dur:"2m 37s", author:"A. Petrova"},
+  {id:"dpl_9f2c8", service:"media-pipeline", branch:"feat/avif-output",    commit:"83f1c55", msg:"Emit AVIF alongside WebP", env:"staging",    status:"queued",      mins:160,  dur:"—",      author:"R. Silva"},
+  {id:"dpl_9f2b0", service:"billing-core",   branch:"main",                commit:"f6a902d", msg:"Prorate mid-cycle plan changes", env:"production", status:"success", mins:233,  dur:"4m 02s", author:"M. Okafor"},
+  {id:"dpl_9f29d", service:"checkout",       branch:"main",                commit:"19c44e7", msg:"New address form validation", env:"production", status:"rolled back", mins:318, dur:"3m 55s", author:"J. Lindqvist"},
+  {id:"dpl_9f27a", service:"notifications",  branch:"feat/digest-mode",    commit:"b73d810", msg:"Daily digest instead of per-event mail", env:"staging", status:"success", mins:402, dur:"2m 19s", author:"T. Nguyen"},
+  {id:"dpl_9f25e", service:"cache-proxy",    branch:"main",                commit:"4aa61c3", msg:"Stale-while-revalidate window 30s", env:"production", status:"success", mins:511, dur:"1m 46s", author:"A. Petrova"},
+  {id:"dpl_9f23b", service:"ledger",         branch:"main",                commit:"e05f927", msg:"Double-entry audit export", env:"production", status:"success",     mins:690,  dur:"6m 08s", author:"M. Okafor"},
+  {id:"dpl_9f219", service:"api-gateway",    branch:"chore/deps",          commit:"92b8d14", msg:"Dependency sweep, October", env:"staging",    status:"failed",      mins:845,  dur:"0m 52s", author:"R. Silva"},
+  {id:"dpl_9f1f2", service:"search-indexer", branch:"main",                commit:"6d3e5a0", msg:"Shard rebalance for eu-west-2", env:"production", status:"success", mins:1180, dur:"8m 31s", author:"J. Lindqvist"},
+  {id:"dpl_9f1d6", service:"auth-service",   branch:"feat/passkeys",       commit:"aa07c19", msg:"Passkey enrolment flow", env:"staging",    status:"success",     mins:1490, dur:"3m 04s", author:"A. Petrova"},
+];
+let activity = [
+  {type:"alert",  icon:"i-alert",   tone:"red",   msg:"<b>worker-queue</b> stopped reporting heartbeats in us-east-1", meta:"alert · firing · 12 min ago"},
+  {type:"deploy", icon:"i-rocket",  tone:"blue",  msg:"<b>M. Okafor</b> started deploy <b>dpl_9f2ka</b> of checkout to production", meta:"deploy · running · 4 min ago"},
+  {type:"alert",  icon:"i-gauge",   tone:"amber", msg:"<b>checkout</b> p95 latency crossed 600 ms (threshold 450 ms)", meta:"alert · firing · 18 min ago"},
+  {type:"deploy", icon:"i-check",   tone:"green", msg:"<b>api-gateway v4.18.2</b> is live in production — health checks green", meta:"deploy · success · 26 min ago"},
+  {type:"scale",  icon:"i-server",  tone:"blue",  msg:"Autoscaler raised <b>media-pipeline</b> from 11 to 14 instances", meta:"scaling · cpu 72% · 41 min ago"},
+  {type:"deploy", icon:"i-check",   tone:"green", msg:"<b>search-indexer</b> fuzzy ranking v2 deployed to staging", meta:"deploy · success · 58 min ago"},
+  {type:"alert",  icon:"i-alert",   tone:"red",   msg:"Deploy <b>dpl_9f2f9</b> of worker-queue failed at migration step", meta:"deploy · failed · 1 h ago"},
+  {type:"system", icon:"i-shield",  tone:"",      msg:"Weekly backup verification passed for all 6 datastores", meta:"system · backup · 2 h ago"},
+  {type:"scale",  icon:"i-server",  tone:"blue",  msg:"Autoscaler lowered <b>cache-proxy</b> from 12 to 10 instances", meta:"scaling · cpu 35% · 3 h ago"},
+  {type:"deploy", icon:"i-undo",    tone:"amber", msg:"<b>checkout dpl_9f29d</b> was rolled back after error-rate spike", meta:"deploy · rolled back · 5 h ago"},
+  {type:"system", icon:"i-refresh", tone:"",      msg:"TLS certificates renewed for *.forge.example (90 days)", meta:"system · certificates · 8 h ago"},
+  {type:"alert",  icon:"i-gauge",   tone:"amber", msg:"<b>search-indexer</b> memory above 75% on 3 of 9 instances", meta:"alert · acknowledged · 9 h ago"},
+];
+let alerts = [
+  {id:"al_1", sev:"critical", title:"worker-queue is down", detail:"No heartbeat for 12 minutes in us-east-1. Jobs are backing up in the ingest queue (4,182 pending).", service:"worker-queue", age:"12 min", state:"firing"},
+  {id:"al_2", sev:"warning",  title:"checkout p95 latency high", detail:"p95 at 612 ms against a 450 ms threshold. Correlates with the payment-retry deploy now rolling out.", service:"checkout", age:"18 min", state:"firing"},
+  {id:"al_3", sev:"warning",  title:"checkout error rate elevated", detail:"2.84% of requests failing over the last 15 minutes (baseline 0.3%). Mostly upstream timeouts.", service:"checkout", age:"21 min", state:"firing"},
+  {id:"al_4", sev:"info",     title:"search-indexer memory pressure", detail:"Memory above 75% on 3 of 9 instances. Autoscaler is watching; no action needed yet.", service:"search-indexer", age:"9 h", state:"acknowledged"},
+];
+
+const state = {
+  view:"overview", range:"6h", metric:"req", live:true, svcCards:false,
+  deployQuery:"", deployStatus:"all", deployEnv:"all", sortKey:"mins", sortDir:1,
+  svcQuery:"", svcHealth:"all", actQuery:"", actType:"all",
+  drawer:null, lastFocus:null,
+};
+const timers = [];
+
+/* ---------------- helpers ---------------- */
+function ago(mins){
+  if(mins < 1) return "just now";
+  if(mins < 60) return Math.round(mins) + " min ago";
+  if(mins < 1440) return Math.round(mins/60) + " h ago";
+  return Math.round(mins/1440) + " d ago";
+}
+const statusPill = s => ({
+  "success":'<span class="pill green">Succeeded</span>',
+  "running":'<span class="pill blue">Running</span>',
+  "queued":'<span class="pill grey">Queued</span>',
+  "failed":'<span class="pill red">Failed</span>',
+  "rolled back":'<span class="pill violet">Rolled back</span>',
+  "cancelled":'<span class="pill grey">Cancelled</span>',
+}[s] || '<span class="pill grey">'+esc(s)+'</span>');
+const healthPill = h => ({
+  healthy:'<span class="pill green">Healthy</span>',
+  degraded:'<span class="pill amber">Degraded</span>',
+  down:'<span class="pill red">Down</span>',
+  restarting:'<span class="pill blue">Restarting</span>',
+}[h] || '<span class="pill grey">'+esc(h)+'</span>');
+const healthDot = h => ({healthy:"green",degraded:"amber",down:"red",restarting:"blue"}[h] || "grey");
+
+function toast(msg, undoFn){
+  const zone = $("#toast-zone");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = '<span class="dot green"></span><span class="msg">'+msg+'</span>' +
+    (undoFn ? '<button class="undo">Undo</button>' : '') +
+    '<button class="icon-btn" aria-label="Dismiss" style="width:32px;height:32px"><svg style="width:15px;height:15px"><use href="#i-x"/></svg></button>';
+  zone.appendChild(el);
+  let gone = false;
+  const dismiss = () => { if(gone) return; gone = true; el.classList.add("out"); setTimeout(()=>el.remove(), 260); };
+  const t = setTimeout(dismiss, 7000);
+  el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    clearTimeout(t);
+    if(b.classList.contains("undo") && undoFn) undoFn();
+    dismiss();
+  }));
+  while(zone.children.length > 3) zone.firstChild.remove();
+}
+function logActivity(type, icon, tone, msg, meta){
+  activity.unshift({type, icon, tone, msg, meta});
+  renderFeed();
+}
+
+/* ---------------- navigation ---------------- */
+const viewTitles = {overview:"Overview", deploys:"Deploys", services:"Services", activity:"Activity", alerts:"Alerts"};
+function goto(view){
+  state.view = view;
+  $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + view));
+  $$(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.view === view));
+  $("#crumb").textContent = viewTitles[view];
+  document.body.classList.remove("nav-open");
+  $("#scrim").classList.remove("show");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+$("#nav").addEventListener("click", e => {
+  const item = e.target.closest(".nav-item");
+  if(item) goto(item.dataset.view);
+});
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-goto]");
+  if(g) goto(g.dataset.goto);
+});
+$("#btn-menu").addEventListener("click", () => {
+  document.body.classList.add("nav-open"); $("#scrim").classList.add("show");
+});
+$("#scrim").addEventListener("click", () => {
+  document.body.classList.remove("nav-open"); $("#scrim").classList.remove("show");
+});
+$("#btn-collapse").addEventListener("click", function(){
+  const on = document.body.classList.toggle("collapsed");
+  this.setAttribute("aria-pressed", on);
+});
+$("#btn-density").addEventListener("click", function(){
+  const on = document.body.classList.toggle("compact");
+  this.setAttribute("aria-pressed", on);
+  toast(on ? "Compact density on — more rows per screen." : "Comfortable density restored.");
+});
+$("#btn-bell").addEventListener("click", () => goto("alerts"));
+
+/* clock */
+function tickClock(){
+  const d = new Date();
+  $("#clock").textContent = [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()]
+    .map(n => String(n).padStart(2,"0")).join(":");
+}
+tickClock(); setInterval(tickClock, 1000);
+
+/* ---------------- KPIs ---------------- */
+const kpiDefs = [
+  {key:"req", label:"Requests / min", accent:"var(--ember)", base:11590, unit:"",     delta:"+8.4%", dir:"up",   note:"vs previous 6 h", seed:11},
+  {key:"err", label:"Error rate",     accent:"var(--red)",   base:0.62,  unit:"%",    delta:"+0.21", dir:"down", note:"checkout driving it", seed:23, dec:2},
+  {key:"lat", label:"p95 latency",    accent:"var(--blue)",  base:238,   unit:" ms",  delta:"−14 ms", dir:"up",  note:"fleet-wide median", seed:37},
+  {key:"dep", label:"Deploys today",  accent:"var(--green)", base:17,    unit:"",     delta:"2 live", dir:"flat", note:"1 running · 1 queued", seed:41},
+];
+let kpiValues = {};
+function sparkline(seed, color){
+  const rnd = mulberry(seed); let v = 50; const pts = [];
+  for(let i=0;i<24;i++){ v += (rnd()-0.46)*14; v = Math.max(12, Math.min(88, v)); pts.push((i*(96/23)).toFixed(1)+","+(34-v*0.34).toFixed(1)); }
+  return '<svg class="spark" width="96" height="36" viewBox="0 0 96 36" aria-hidden="true"><polyline points="'+pts.join(" ")+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></svg>';
+}
+function renderKpis(){
+  $("#kpis").innerHTML = kpiDefs.map(k => {
+    const val = kpiValues[k.key] != null ? kpiValues[k.key] : k.base;
+    const shown = k.dec ? val.toFixed(k.dec) : fmt(Math.round(val));
+    return '<div class="panel kpi" style="--accent:'+k.accent+'">' +
+      '<div class="label">'+k.label+'</div>' +
+      '<div class="value">'+shown+'<small>'+k.unit+'</small></div>' +
+      '<div class="foot"><div><span class="delta '+k.dir+'">'+k.delta+'</span>' +
+      '<div class="note" style="margin-top:7px">'+k.note+'</div></div>' +
+      sparkline(k.seed, k.accent) + '</div></div>';
+  }).join("");
+}
+
+/* ---------------- chart ---------------- */
+const ranges = {
+  "1h":  {points:60, stepMin:1,   label:i => i+"m"},
+  "6h":  {points:72, stepMin:5,   label:i => (i/60).toFixed(1).replace(".0","")+"h"},
+  "24h": {points:96, stepMin:15,  label:i => Math.round(i/60)+"h"},
+  "7d":  {points:84, stepMin:120, label:i => (i/1440).toFixed(1).replace(".0","")+"d"},
+};
+const metrics = {
+  req:{title:"Throughput", sub:"Requests per minute · all services", base:11200, amp:2600, unit:" req/min", dec:0, color:"#ff6a2b", seed:101, legend:"Requests"},
+  err:{title:"Error rate", sub:"Share of requests returning 5xx", base:0.55, amp:0.5, unit:"%", dec:2, color:"#ff5470", seed:202, legend:"5xx rate"},
+  lat:{title:"Latency", sub:"p95 response time · fleet-wide", base:235, amp:85, unit:" ms", dec:0, color:"#5aa9ff", seed:303, legend:"p95 latency"},
+};
+let seriesCache = {};
+function getSeries(){
+  const key = state.metric + "|" + state.range;
+  if(seriesCache[key]) return seriesCache[key];
+  const m = metrics[state.metric], r = ranges[state.range];
+  const rnd = mulberry(m.seed + r.points);
+  const cur = [], prev = [];
+  for(let i=0;i<r.points;i++){
+    const wave = Math.sin(i/r.points*Math.PI*2.2) * 0.55 + Math.sin(i/r.points*Math.PI*7) * 0.18;
+    const spike = (state.metric==="err" && i > r.points*0.82) ? (i - r.points*0.82) * 0.09 : 0;
+    cur.push(Math.max(m.base*0.15, m.base + wave*m.amp + (rnd()-0.5)*m.amp*0.42 + spike*m.base));
+    prev.push(Math.max(m.base*0.15, m.base*0.93 + Math.sin(i/r.points*Math.PI*2.2+0.6)*m.amp*0.5 + (rnd()-0.5)*m.amp*0.36));
+  }
+  seriesCache[key] = {cur, prev};
+  return seriesCache[key];
+}
+function renderChart(){
+  const m = metrics[state.metric], r = ranges[state.range];
+  const {cur, prev} = getSeries();
+  $("#chart-title").textContent = m.title;
+  $("#chart-sub").textContent = m.sub + " · last " + state.range;
+  $("#legend-main").textContent = m.legend + " (current)";
+  const W = 880, H = 300, padL = 58, padR = 14, padT = 14, padB = 32;
+  const all = cur.concat(prev);
+  let max = Math.max.apply(null, all), min = Math.min.apply(null, all);
+  const span = (max-min) || 1; max += span*0.14; min = Math.max(0, min - span*0.18);
+  const X = i => padL + i/(cur.length-1) * (W-padL-padR);
+  const Y = v => padT + (1 - (v-min)/(max-min)) * (H-padT-padB);
+  const line = arr => arr.map((v,i) => (i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join(" ");
+  const fmtV = v => m.dec ? v.toFixed(m.dec) : fmt(Math.round(v));
+  let grid = "";
+  for(let g=0; g<=4; g++){
+    const v = min + (max-min)*g/4, y = Y(v);
+    grid += '<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y+'" y2="'+y+'" stroke="#232b38" stroke-width="1"/>' +
+            '<text x="'+(padL-9)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#6e7a8d" font-family="IBM Plex Mono">'+fmtV(v)+'</text>';
+  }
+  let xlabels = "";
+  for(let g=0; g<=4; g++){
+    const i = Math.round((cur.length-1)*g/4);
+    const minsAgo = (cur.length-1-i) * r.stepMin;
+    xlabels += '<text x="'+X(i)+'" y="'+(H-9)+'" text-anchor="middle" font-size="11" fill="#6e7a8d" font-family="IBM Plex Mono">'+(minsAgo===0?"now":"−"+r.label(minsAgo))+'</text>';
+  }
+  const peak = Math.max.apply(null, cur);
+  $("#chart-peak").textContent = "peak " + fmtV(peak) + m.unit + " · avg " + fmtV(cur.reduce((a,b)=>a+b,0)/cur.length) + m.unit;
+  $("#chart").innerHTML =
+    '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(m.title)+' chart, last '+state.range+'">' +
+    '<defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="'+m.color+'" stop-opacity=".32"/><stop offset="1" stop-color="'+m.color+'" stop-opacity="0"/></linearGradient></defs>' +
+    grid + xlabels +
+    '<path d="'+line(prev)+'" fill="none" stroke="#6e7a8d" stroke-width="1.6" stroke-dasharray="5 5" opacity=".65"/>' +
+    '<path d="'+line(cur)+' L'+X(cur.length-1)+' '+(H-padB)+' L'+X(0)+' '+(H-padB)+' Z" fill="url(#areaFill)"/>' +
+    '<path d="'+line(cur)+'" fill="none" stroke="'+m.color+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<g id="chart-hover" style="opacity:0"><line id="ch-line" y1="'+padT+'" y2="'+(H-padB)+'" stroke="#3a4659" stroke-width="1"/>' +
+    '<circle id="ch-dot" r="5" fill="'+m.color+'" stroke="#0b0d10" stroke-width="2.5"/></g>' +
+    '<rect id="chart-hit" x="'+padL+'" y="'+padT+'" width="'+(W-padL-padR)+'" height="'+(H-padT-padB)+'" fill="transparent"/>' +
+    '</svg>';
+  const hit = $("#chart-hit"), tip = $("#chart-tip"), hover = $("#chart-hover");
+  const move = ev => {
+    const rect = hit.ownerSVGElement.getBoundingClientRect();
+    const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+    const frac = Math.max(0, Math.min(1, (px/rect.width*W - padL) / (W-padL-padR)));
+    const i = Math.round(frac * (cur.length-1));
+    hover.style.opacity = 1;
+    $("#ch-line").setAttribute("x1", X(i)); $("#ch-line").setAttribute("x2", X(i));
+    const dot = $("#ch-dot"); dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(cur[i]));
+    const minsAgo = (cur.length-1-i) * r.stepMin;
+    tip.innerHTML = '<div class="t">'+(minsAgo===0?"now":r.label(minsAgo)+" ago")+'</div><div class="v">'+fmtV(cur[i])+m.unit+'</div>' +
+      '<div class="t">prev '+fmtV(prev[i])+m.unit+'</div>';
+    tip.style.opacity = 1;
+    const wrap = $("#chart-wrap").getBoundingClientRect();
+    let left = (X(i)/W)*wrap.width + 14;
+    if(left > wrap.width - 150) left -= 165;
+    tip.style.left = left + "px";
+    tip.style.top = Math.max(4, (Y(cur[i])/H)*wrap.height - 58) + "px";
+  };
+  hit.addEventListener("mousemove", move);
+  hit.addEventListener("touchmove", move, {passive:true});
+  hit.addEventListener("mouseleave", () => { tip.style.opacity = 0; hover.style.opacity = 0; });
+}
+function segWire(id, attr, fn){
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return;
+    $$("button", $(id)).forEach(x => x.setAttribute("aria-pressed", x === b));
+    fn(b.dataset[attr]);
+  });
+}
+segWire("#metric-seg", "metric", v => { state.metric = v; renderChart(); });
+segWire("#range-seg", "range", v => { state.range = v; renderChart(); });
+
+/* fleet health */
+function renderHealth(){
+  const counts = {healthy:0, degraded:0, down:0, restarting:0};
+  services.forEach(s => counts[s.health] = (counts[s.health]||0) + 1);
+  const total = services.length;
+  const score = Math.round(counts.healthy / total * 100);
+  const R = 44, C = 2*Math.PI*R;
+  const seg = (n, color, offset) => n ? '<circle cx="54" cy="54" r="'+R+'" fill="none" stroke="'+color+'" stroke-width="11" stroke-linecap="butt" stroke-dasharray="'+(n/total*C-3)+' '+C+'" stroke-dashoffset="'+(-offset/total*C)+'" transform="rotate(-90 54 54)"/>' : "";
+  $("#ring").innerHTML =
+    '<svg width="108" height="108" viewBox="0 0 108 108" role="img" aria-label="Fleet health '+score+' percent">' +
+    '<circle cx="54" cy="54" r="'+R+'" fill="none" stroke="#232b38" stroke-width="11"/>' +
+    seg(counts.healthy, "#3ddc97", 0) +
+    seg(counts.degraded + (counts.restarting||0), "#ffb224", counts.healthy) +
+    seg(counts.down, "#ff5470", counts.healthy + counts.degraded + (counts.restarting||0)) +
+    '<text x="54" y="53" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="25" fill="#e8ecf2">'+score+'%</text>' +
+    '<text x="54" y="70" text-anchor="middle" font-size="10" fill="#6e7a8d">HEALTHY</text></svg>';
+  $("#health-rows").innerHTML =
+    '<div class="r"><span class="dot green"></span>Healthy<b>'+counts.healthy+'</b></div>' +
+    '<div class="r"><span class="dot amber"></span>Degraded<b>'+counts.degraded+'</b></div>' +
+    '<div class="r"><span class="dot red"></span>Down<b>'+counts.down+'</b></div>' +
+    '<div class="r"><span class="dot blue"></span>Instances<b>'+services.reduce((a,s)=>a+s.instances,0)+'</b></div>';
+  const worst = services.find(s => s.health === "down") || services.find(s => s.health === "degraded");
+  $("#health-alert").innerHTML = worst
+    ? '<div style="display:flex;gap:11px;align-items:flex-start"><span class="feed-ic '+(worst.health==="down"?"red":"amber")+'"><svg><use href="#i-alert"/></svg></span>' +
+      '<div style="flex:1"><b>'+esc(worst.name)+'</b> is '+worst.health+'.<div style="color:var(--ink3);font-size:12.5px;margin-top:2px">' +
+      (worst.health==="down" ? "No heartbeat — jobs are queueing behind it." : "p95 "+worst.p95+" ms · "+worst.err+"% errors.") + '</div></div>' +
+      '<button class="btn" data-open-svc="'+esc(worst.name)+'">Inspect</button></div>'
+    : '<div style="display:flex;gap:11px;align-items:center"><span class="feed-ic green"><svg><use href="#i-check"/></svg></span><div>All services healthy. Nothing needs you.</div></div>';
+  const bad = counts.degraded + counts.down;
+  $("#env-line").textContent = bad ? bad + " service" + (bad>1?"s":"") + " need" + (bad>1?"":"s") + " attention" : "All services healthy";
+  $("#env-dot").className = "dot " + (counts.down ? "red" : counts.degraded ? "amber" : "green") + " pulse";
+  const bs = $("#badge-services");
+  bs.textContent = bad ? bad + " alert" + (bad>1?"s":"") : "ok";
+  bs.classList.toggle("alert", bad > 0);
+}
+
+/* ---------------- deploy tables ---------------- */
+function deployRow(d){
+  return '<tr class="clickable" data-open-deploy="'+d.id+'" tabindex="0" aria-label="Open deploy '+d.id+'">' +
+    '<td data-label="Service"><div class="main-line mono" style="font-size:13.5px">'+esc(d.service)+'</div>' +
+    '<div class="sub-line">'+esc(d.msg)+'</div></td>' +
+    '<td data-label="Status">'+statusPill(d.status)+'</td>' +
+    '<td data-label="Environment"><span class="pill plain '+(d.env==="production"?"amber":"grey")+'">'+esc(d.env)+'</span></td>' +
+    '<td data-label="Branch"><span><span class="mono" style="font-size:12.5px;color:var(--ink2)">'+esc(d.branch)+'</span> <span class="hash">'+esc(d.commit)+'</span></span></td>' +
+    '<td data-label="Duration" class="mono" style="font-size:12.5px">'+esc(d.dur)+'</td>' +
+    '<td data-label="Author">'+esc(d.author)+'</td>' +
+    '<td data-label="When" style="color:var(--ink3);white-space:nowrap">'+ago(d.mins)+'</td></tr>';
+}
+function deployTable(rows, sortable){
+  if(!rows.length) return '<div class="empty"><h3>No deploys match</h3>Try a different search or clear the filters.<br><button class="btn" id="clear-deploy-filters">Clear filters</button></div>';
+  const th = (label, key) => sortable
+    ? '<th><button class="sort" data-sort="'+key+'">'+label+(state.sortKey===key?' <span class="arr">'+(state.sortDir===1?"▲":"▼")+'</span>':"")+'</button></th>'
+    : '<th>'+label+'</th>';
+  return '<table><thead><tr>'+th("Service","service")+th("Status","status")+th("Environment","env")+
+    '<th>Branch / commit</th>'+th("Duration","dur")+th("Author","author")+th("When","mins")+
+    '</tr></thead><tbody>'+rows.map(deployRow).join("")+'</tbody></table>';
+}
+function filteredDeploys(){
+  const q = state.deployQuery.toLowerCase();
+  let rows = deploys.filter(d =>
+    (state.deployStatus==="all" || d.status===state.deployStatus) &&
+    (state.deployEnv==="all" || d.env===state.deployEnv) &&
+    (!q || (d.service+" "+d.branch+" "+d.commit+" "+d.msg+" "+d.author+" "+d.id).toLowerCase().includes(q)));
+  const k = state.sortKey;
+  rows.sort((a,b) => {
+    const av = a[k], bv = b[k];
+    const cmp = typeof av === "number" ? av-bv : String(av).localeCompare(String(bv));
+    return cmp * state.sortDir;
+  });
+  return rows;
+}
+function renderDeploys(){
+  const rows = filteredDeploys();
+  $("#deploy-table").innerHTML = deployTable(rows, true);
+  $("#deploy-count").textContent = rows.length + " of " + deploys.length + " deploys";
+  $("#mini-deploys").innerHTML = deployTable(deploys.slice(0,5), false);
+  const live = deploys.filter(d => d.status==="running" || d.status==="queued").length;
+  $("#badge-deploys").textContent = live + " live";
+  const clear = $("#clear-deploy-filters");
+  if(clear) clear.addEventListener("click", () => {
+    state.deployQuery=""; state.deployStatus="all"; state.deployEnv="all";
+    $("#deploy-search").value = "";
+    $$("#deploy-status-chips .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.status==="all"));
+    $$("#deploy-env-chips .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.env==="all"));
+    renderDeploys();
+  });
+}
+$("#deploy-search").addEventListener("input", e => { state.deployQuery = e.target.value.trim(); renderDeploys(); });
+function chipWire(id, fn){
+  $(id).addEventListener("click", e => {
+    const c = e.target.closest(".chip"); if(!c) return;
+    $$(".chip", $(id)).forEach(x => x.setAttribute("aria-pressed", x===c));
+    fn(c.dataset);
+  });
+}
+chipWire("#deploy-status-chips", d => { state.deployStatus = d.status; renderDeploys(); });
+chipWire("#deploy-env-chips", d => { state.deployEnv = d.env; renderDeploys(); });
+$("#deploy-table").addEventListener("click", e => {
+  const s = e.target.closest("[data-sort]");
+  if(s){
+    if(state.sortKey === s.dataset.sort) state.sortDir *= -1;
+    else { state.sortKey = s.dataset.sort; state.sortDir = 1; }
+    renderDeploys();
+  }
+});
+
+/* ---------------- services ---------------- */
+function filteredServices(){
+  const q = state.svcQuery.toLowerCase();
+  return services.filter(s =>
+    (state.svcHealth==="all" || s.health===state.svcHealth) &&
+    (!q || (s.name+" "+s.owner+" "+s.region+" "+s.version).toLowerCase().includes(q)));
+}
+function renderServices(){
+  const rows = filteredServices();
+  $("#svc-count").textContent = rows.length + " of " + services.length + " services";
+  if(!rows.length){
+    $("#svc-body").innerHTML = '<div class="panel empty"><h3>No services match</h3>Try a different search or health filter.</div>';
+    return;
+  }
+  if(state.svcCards){
+    $("#svc-body").innerHTML = '<div class="grid svc-grid">' + rows.map(s =>
+      '<button class="svc-card" data-open-svc="'+esc(s.name)+'">' +
+      '<div class="svc-top"><span class="dot '+healthDot(s.health)+(s.health!=="healthy"?" pulse":"")+'"></span>' +
+      '<span class="svc-name">'+esc(s.name)+'</span><span style="margin-left:auto">'+healthPill(s.health)+'</span></div>' +
+      '<div class="svc-meta">'+esc(s.version)+' · '+esc(s.region)+' · '+esc(s.owner)+(s.silenced?' · alerts silenced':'')+'</div>' +
+      '<div class="svc-stats">' +
+      '<div class="s"><div class="k">p95</div><div class="v">'+(s.p95? s.p95+" ms":"—")+'</div></div>' +
+      '<div class="s"><div class="k">Errors</div><div class="v" style="color:'+(s.err>1?"var(--red)":s.err>0.4?"var(--amber)":"inherit")+'">'+s.err+'%</div></div>' +
+      '<div class="s"><div class="k">Instances</div><div class="v">'+s.instances+'</div></div></div>' +
+      '<div class="meter"><i style="width:'+s.cpu+'%"></i></div>' +
+      '<div class="meter-row"><span>CPU '+s.cpu+'%</span><span>MEM '+s.mem+'%</span><span>'+fmt(s.rps)+' rps</span></div>' +
+      '</button>').join("") + '</div>';
+  } else {
+    $("#svc-body").innerHTML = '<div class="panel" style="padding-top:6px;padding-bottom:6px"><table><thead><tr>' +
+      '<th>Service</th><th>Health</th><th>Version</th><th>p95</th><th>Errors</th><th>Instances</th><th>CPU</th><th>Uptime 30d</th></tr></thead><tbody>' +
+      rows.map(s => '<tr class="clickable" data-open-svc="'+esc(s.name)+'" tabindex="0">' +
+        '<td data-label="Service"><div class="main-line mono" style="font-size:13.5px"><span class="dot '+healthDot(s.health)+'" style="display:inline-block;margin-right:8px"></span>'+esc(s.name)+'</div>' +
+        '<div class="sub-line">'+esc(s.region)+' · '+esc(s.owner)+(s.silenced?' · silenced':'')+'</div></td>' +
+        '<td data-label="Health">'+healthPill(s.health)+'</td>' +
+        '<td data-label="Version" class="mono" style="font-size:12.5px">'+esc(s.version)+'</td>' +
+        '<td data-label="p95" class="mono" style="font-size:12.5px">'+(s.p95? s.p95+" ms":"—")+'</td>' +
+        '<td data-label="Errors" class="mono" style="font-size:12.5px;color:'+(s.err>1?"var(--red)":s.err>0.4?"var(--amber)":"inherit")+'">'+s.err+'%</td>' +
+        '<td data-label="Instances" class="mono">'+s.instances+'</td>' +
+        '<td data-label="CPU"><div style="display:flex;align-items:center;gap:9px;min-width:110px"><div class="meter" style="flex:1;margin:0"><i style="width:'+s.cpu+'%"></i></div><span class="mono" style="font-size:12px">'+s.cpu+'%</span></div></td>' +
+        '<td data-label="Uptime" class="mono" style="font-size:12.5px">'+esc(s.uptime)+'</td></tr>').join("") +
+      '</tbody></table></div>';
+  }
+}
+$("#svc-search").addEventListener("input", e => { state.svcQuery = e.target.value.trim(); renderServices(); });
+chipWire("#svc-health-chips", d => { state.svcHealth = d.health; renderServices(); });
+$("#btn-svc-view").addEventListener("click", function(){
+  state.svcCards = !state.svcCards;
+  this.setAttribute("aria-pressed", state.svcCards);
+  this.querySelector("span").textContent = state.svcCards ? "Table view" : "Card view";
+  renderServices();
+});
+
+/* ---------------- activity & alerts ---------------- */
+function renderFeed(){
+  const q = state.actQuery.toLowerCase();
+  const rows = activity.filter(a =>
+    (state.actType==="all" || a.type===state.actType) &&
+    (!q || a.msg.replace(/<[^>]+>/g,"").toLowerCase().includes(q)));
+  $("#act-count").textContent = rows.length + " events";
+  $("#feed").innerHTML = rows.length ? rows.map(a =>
+    '<div class="feed-item"><span class="feed-ic '+a.tone+'"><svg><use href="#'+a.icon+'"/></svg></span>' +
+    '<div class="feed-body"><div class="msg">'+a.msg+'</div><div class="meta">'+esc(a.meta)+'</div></div></div>').join("")
+    : '<div class="empty"><h3>No events match</h3>Try a different search or filter.</div>';
+}
+$("#act-search").addEventListener("input", e => { state.actQuery = e.target.value.trim(); renderFeed(); });
+chipWire("#act-chips", d => { state.actType = d.level; renderFeed(); });
+
+function renderAlerts(){
+  const firing = alerts.filter(a => a.state==="firing").length;
+  $("#badge-alerts").textContent = firing;
+  $("#badge-alerts").classList.toggle("alert", firing > 0);
+  $("#bell-ping").style.display = firing ? "" : "none";
+  if(!alerts.length){
+    $("#alert-list").innerHTML = '<div class="empty"><h3>All quiet</h3>No firing or acknowledged alerts. The fleet is behaving.</div>';
+    return;
+  }
+  const sevPill = s => s==="critical" ? '<span class="pill red">Critical</span>' : s==="warning" ? '<span class="pill amber">Warning</span>' : '<span class="pill blue">Info</span>';
+  $("#alert-list").innerHTML = alerts.map(a =>
+    '<div class="feed-item"><span class="feed-ic '+(a.sev==="critical"?"red":a.sev==="warning"?"amber":"blue")+'"><svg><use href="#i-alert"/></svg></span>' +
+    '<div class="feed-body"><div class="msg"><b>'+esc(a.title)+'</b> &nbsp;'+sevPill(a.sev)+' ' +
+    (a.state==="acknowledged" ? '<span class="pill grey">Acknowledged</span>' : '') + '</div>' +
+    '<div style="color:var(--ink2);line-height:1.5;margin-top:4px">'+esc(a.detail)+'</div>' +
+    '<div class="meta">'+esc(a.service)+' · firing for '+esc(a.age)+'</div></div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;flex:none">' +
+    '<button class="btn" data-open-svc="'+esc(a.service)+'">Inspect</button>' +
+    (a.state==="firing" ? '<button class="btn" data-ack="'+a.id+'">Acknowledge</button>' : '') +
+    '<button class="btn danger" data-resolve="'+a.id+'">Resolve</button></div></div>').join("");
+}
+$("#alert-list").addEventListener("click", e => {
+  const ack = e.target.closest("[data-ack]"), res = e.target.closest("[data-resolve]");
+  if(ack){
+    const a = alerts.find(x => x.id === ack.dataset.ack);
+    a.state = "acknowledged"; renderAlerts();
+    toast("Acknowledged <b>"+esc(a.title)+"</b> — it's yours now.", () => { a.state = "firing"; renderAlerts(); });
+  }
+  if(res){
+    const i = alerts.findIndex(x => x.id === res.dataset.resolve);
+    const [a] = alerts.splice(i, 1); renderAlerts();
+    logActivity("alert","i-check","green","Alert resolved: <b>"+esc(a.title)+"</b>","alert · resolved · just now");
+    toast("Resolved <b>"+esc(a.title)+"</b>.", () => { alerts.splice(i, 0, a); renderAlerts(); });
+  }
+});
+$("#btn-ack-all").addEventListener("click", () => {
+  const firing = alerts.filter(a => a.state==="firing");
+  if(!firing.length){ toast("Nothing firing — all alerts already acknowledged."); return; }
+  firing.forEach(a => a.state = "acknowledged"); renderAlerts();
+  toast("Acknowledged "+firing.length+" alert"+(firing.length>1?"s":"")+".", () => {
+    firing.forEach(a => a.state = "firing"); renderAlerts();
+  });
+});
+
+/* ---------------- drawer ---------------- */
+function openDrawer(kind, id){
+  state.drawer = {kind, id};
+  state.lastFocus = document.activeElement;
+  renderDrawer();
+  $("#drawer-wrap").classList.add("open");
+  $("#drawer-wrap").setAttribute("aria-hidden","false");
+  $("#drawer-close").focus();
+}
+function closeDrawer(){
+  $("#drawer-wrap").classList.remove("open");
+  $("#drawer-wrap").setAttribute("aria-hidden","true");
+  state.drawer = null;
+  if(state.lastFocus && state.lastFocus.focus) state.lastFocus.focus();
+}
+$("#drawer-close").addEventListener("click", closeDrawer);
+$("#drawer-scrim").addEventListener("click", closeDrawer);
+
+function kv(pairs){
+  return '<div class="kv">' + pairs.map(p =>
+    '<div><div class="k">'+p[0]+'</div><div class="v">'+p[1]+'</div></div>').join("") + '</div>';
+}
+function renderDrawer(){
+  if(!state.drawer) return;
+  const {kind, id} = state.drawer;
+  if(kind === "service"){
+    const s = services.find(x => x.name === id); if(!s) return closeDrawer();
+    $("#drawer-title").textContent = s.name;
+    $("#drawer-sub").textContent = s.version + " · " + s.region + " · owner " + s.owner;
+    $("#drawer-pill").innerHTML = healthPill(s.health);
+    $("#drawer-body").innerHTML =
+      kv([["Health", s.health],["Uptime (30d)", s.uptime],["p95 latency", s.p95? s.p95+" ms":"—"],
+          ["Error rate", s.err+"%"],["Throughput", fmt(s.rps)+" req/min"],["Instances", s.instances],
+          ["CPU", s.cpu+"%"],["Memory", s.mem+"%"]]) +
+      '<h3 class="sec">Scale instances</h3>' +
+      '<div class="scale-row"><button class="step-btn" data-scale="-1" aria-label="Remove one instance">−</button>' +
+      '<div class="n">'+s.instances+'</div>' +
+      '<button class="step-btn" data-scale="1" aria-label="Add one instance">+</button>' +
+      '<div style="color:var(--ink3);font-size:12.5px;line-height:1.45">Changes roll out gradually;<br>traffic rebalances automatically.</div></div>' +
+      '<h3 class="sec">Recent events</h3><ul class="timeline">' +
+      '<li class="'+(s.health==="healthy"?"done":s.health==="down"?"bad":"now")+'">Health is '+s.health+'<span class="when">checked 40 s ago</span></li>' +
+      '<li class="done">Deployed '+esc(s.version)+' to '+esc(s.region)+'<span class="when">'+ago(90 + s.name.length*17)+'</span></li>' +
+      '<li class="done">Autoscaler steady at '+s.instances+' instances<span class="when">'+ago(240)+'</span></li>' +
+      '<li>Certificate valid for 74 more days<span class="when">auto-renew on</span></li></ul>' +
+      '<h3 class="sec">Alerts</h3><p style="color:var(--ink2);line-height:1.55;margin:0">' +
+      (s.silenced ? "Alerts for this service are <b>silenced</b>. You will not be paged until you unsilence them."
+                  : "Alerts are <b>on</b>. Pages go to the "+esc(s.owner)+" on-call rotation.") + '</p>';
+    $("#drawer-foot").innerHTML =
+      '<button class="btn" data-act="restart"><svg><use href="#i-refresh"/></svg>Restart</button>' +
+      '<button class="btn" data-act="silence" aria-pressed="'+s.silenced+'">'+(s.silenced?"Unsilence alerts":"Silence alerts")+'</button>' +
+      '<button class="btn primary" data-act="deploy-svc" style="margin-left:auto"><svg><use href="#i-rocket"/></svg>Deploy</button>';
+  } else {
+    const d = deploys.find(x => x.id === id); if(!d) return closeDrawer();
+    $("#drawer-title").textContent = d.service;
+    $("#drawer-sub").textContent = d.id + " · " + d.env + " · " + ago(d.mins);
+    $("#drawer-pill").innerHTML = statusPill(d.status);
+    const steps = {
+      "queued":      [["now","Queued — waiting for a free builder"],["","Build image"],["","Run migrations"],["","Shift traffic"],["","Health checks"]],
+      "running":     [["done","Build image pushed"],["done","Migrations applied"],["now","Shifting traffic — 40% on new version"],["","Health checks"],["","Complete"]],
+      "success":     [["done","Build image pushed"],["done","Migrations applied"],["done","Traffic shifted to new version"],["done","Health checks green"],["done","Deploy complete in "+d.dur]],
+      "failed":      [["done","Build image pushed"],["bad","Migration step failed — lock timeout on orders table"],["","Traffic shift (skipped)"],["","Health checks (skipped)"]],
+      "rolled back": [["done","Build image pushed"],["done","Traffic shifted"],["bad","Error rate spiked to 6.1%"],["done","Rolled back to previous version"]],
+      "cancelled":   [["done","Build image pushed"],["bad","Cancelled by operator before traffic shift"]],
+    }[d.status] || [];
+    $("#drawer-body").innerHTML =
+      kv([["Status", d.status],["Environment", d.env],["Branch", esc(d.branch)],["Commit", esc(d.commit)],
+          ["Author", esc(d.author)],["Duration", esc(d.dur)],["Started", ago(d.mins)],["Deploy ID", d.id]]) +
+      '<p style="color:var(--ink2);line-height:1.55;margin:0 0 22px">“'+esc(d.msg)+'”</p>' +
+      '<h3 class="sec">Pipeline</h3><ul class="timeline">' +
+      steps.map(st => '<li class="'+st[0]+'">'+esc(st[1])+'</li>').join("") + '</ul>';
+    let actions = "";
+    if(d.status === "success" && d.env === "production") actions += '<button class="btn danger" data-act="rollback"><svg><use href="#i-undo"/></svg>Roll back</button>';
+    if(d.status === "success" && d.env === "staging") actions += '<button class="btn primary" data-act="promote">Promote to production</button>';
+    if(d.status === "running" || d.status === "queued") actions += '<button class="btn danger" data-act="cancel">Cancel deploy</button>';
+    if(d.status === "failed" || d.status === "rolled back" || d.status === "cancelled") actions += '<button class="btn primary" data-act="redeploy"><svg><use href="#i-refresh"/></svg>Redeploy</button>';
+    actions += '<button class="btn" data-open-svc="'+esc(d.service)+'" style="margin-left:auto">Open service</button>';
+    $("#drawer-foot").innerHTML = actions;
+  }
+}
+function refreshAll(){ renderDeploys(); renderServices(); renderHealth(); renderAlerts(); renderDrawer(); }
+
+$("#drawer-body").addEventListener("click", e => {
+  const b = e.target.closest("[data-scale]"); if(!b || !state.drawer) return;
+  const s = services.find(x => x.name === state.drawer.id);
+  const before = s.instances;
+  s.instances = Math.max(0, Math.min(40, s.instances + Number(b.dataset.scale)));
+  if(s.instances === before) return;
+  if(s.instances > 0 && s.health === "down"){ s.health = "degraded"; s.cpu = 18; s.mem = 30; s.p95 = 480; s.err = 4.2; s.rps = 120; }
+  refreshAll();
+  logActivity("scale","i-server","blue","<b>"+esc(s.name)+"</b> scaled from "+before+" to "+s.instances+" instances","scaling · manual · just now");
+  toast("<b>"+esc(s.name)+"</b> scaled to "+s.instances+" instance"+(s.instances===1?"":"s")+".", () => {
+    s.instances = before; refreshAll();
+  });
+});
+$("#drawer-foot").addEventListener("click", e => {
+  const svcBtn = e.target.closest("[data-open-svc]");
+  if(svcBtn){ openDrawer("service", svcBtn.dataset.openSvc); return; }
+  const b = e.target.closest("[data-act]"); if(!b || !state.drawer) return;
+  const act = b.dataset.act;
+  if(state.drawer.kind === "service"){
+    const s = services.find(x => x.name === state.drawer.id);
+    if(act === "restart"){
+      const prev = {health:s.health, cpu:s.cpu, p95:s.p95, err:s.err};
+      s.health = "restarting"; refreshAll();
+      const t = setTimeout(() => {
+        s.health = "healthy"; s.cpu = Math.max(15, prev.cpu - 12); s.p95 = s.p95 || 210; s.err = Math.min(prev.err, 0.3);
+        if(s.instances === 0) s.instances = 3;
+        refreshAll();
+        logActivity("system","i-refresh","green","<b>"+esc(s.name)+"</b> restarted and healthy","system · restart · just now");
+        toast("<b>"+esc(s.name)+"</b> is back up and healthy.");
+      }, 3200);
+      timers.push(t);
+      toast("Restarting <b>"+esc(s.name)+"</b> — traffic drained to peers.", () => {
+        clearTimeout(t); Object.assign(s, prev); refreshAll();
+      });
+    }
+    if(act === "silence"){
+      s.silenced = !s.silenced; refreshAll();
+      toast(s.silenced ? "Alerts silenced for <b>"+esc(s.name)+"</b>." : "Alerts back on for <b>"+esc(s.name)+"</b>.",
+        () => { s.silenced = !s.silenced; refreshAll(); });
+    }
+    if(act === "deploy-svc") startDeploy(s.name);
+  } else {
+    const d = deploys.find(x => x.id === state.drawer.id);
+    const prevStatus = d.status, prevEnv = d.env, prevMins = d.mins, prevDur = d.dur;
+    const undo = () => { d.status = prevStatus; d.env = prevEnv; d.mins = prevMins; d.dur = prevDur; refreshAll(); };
+    if(act === "rollback"){
+      d.status = "rolled back"; refreshAll();
+      logActivity("deploy","i-undo","amber","<b>"+esc(d.service)+" "+d.id+"</b> rolled back","deploy · rolled back · just now");
+      toast("Rolled back <b>"+esc(d.service)+"</b> to the previous version.", undo);
+    }
+    if(act === "promote"){
+      d.env = "production"; d.mins = 0; refreshAll();
+      logActivity("deploy","i-rocket","blue","<b>"+esc(d.service)+"</b> promoted from staging to production","deploy · promote · just now");
+      toast("<b>"+esc(d.service)+"</b> promoted to production.", undo);
+    }
+    if(act === "cancel"){
+      d.status = "cancelled"; refreshAll();
+      toast("Deploy <b>"+d.id+"</b> cancelled.", undo);
+    }
+    if(act === "redeploy"){
+      d.status = "running"; d.mins = 0; d.dur = "—"; refreshAll();
+      const t = setTimeout(() => {
+        if(d.status !== "running") return;
+        d.status = "success"; d.dur = "2m 48s"; refreshAll();
+        const s = services.find(x => x.name === d.service);
+        if(s && s.health !== "healthy"){ s.health = "healthy"; s.err = 0.24; s.p95 = 196; s.cpu = 44; if(!s.instances) s.instances = 4; refreshAll(); }
+        logActivity("deploy","i-check","green","<b>"+esc(d.service)+"</b> redeploy succeeded","deploy · success · just now");
+        toast("<b>"+esc(d.service)+"</b> redeployed successfully.");
+      }, 4500);
+      timers.push(t);
+      toast("Redeploying <b>"+esc(d.service)+"</b>…", () => { clearTimeout(t); undo(); });
+    }
+  }
+});
+document.addEventListener("click", e => {
+  const sd = e.target.closest("[data-open-deploy]");
+  if(sd){ openDrawer("deploy", sd.dataset.openDeploy); return; }
+  const ss = e.target.closest("[data-open-svc]");
+  if(ss && !e.target.closest("#drawer-foot")) openDrawer("service", ss.dataset.openSvc);
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Enter" && e.target.matches && e.target.matches("tr.clickable")){
+    const d = e.target.dataset.openDeploy, s = e.target.dataset.openSvc;
+    if(d) openDrawer("deploy", d); else if(s) openDrawer("service", s);
+  }
+});
+
+/* new deploy + export */
+let deploySeq = 0;
+function startDeploy(serviceName){
+  const pool = services.filter(s => s.health !== "down");
+  const s = serviceName ? services.find(x => x.name === serviceName) : pool[Math.floor(Math.random()*pool.length)];
+  deploySeq++;
+  const d = {id:"dpl_new"+deploySeq, service:s.name, branch:"main",
+    commit:Math.random().toString(16).slice(2,9), msg:"Manual deploy from Forge console",
+    env:"production", status:"running", mins:0, dur:"—", author:"R. Silva"};
+  deploys.unshift(d); refreshAll(); goto("deploys"); openDrawer("deploy", d.id);
+  logActivity("deploy","i-rocket","blue","<b>R. Silva</b> started deploy <b>"+d.id+"</b> of "+esc(s.name),"deploy · running · just now");
+  const t = setTimeout(() => {
+    if(d.status !== "running") return;
+    d.status = "success"; d.dur = "2m 31s"; refreshAll();
+    toast("<b>"+esc(s.name)+"</b> deploy "+d.id+" is live.");
+  }, 6000);
+  timers.push(t);
+  toast("Deploying <b>"+esc(s.name)+"</b> to production…", () => {
+    clearTimeout(t); deploys = deploys.filter(x => x !== d); closeDrawer(); refreshAll();
+  });
+}
+$("#btn-new-deploy").addEventListener("click", () => startDeploy());
+$("#btn-new-deploy-2").addEventListener("click", () => startDeploy());
+$("#btn-export").addEventListener("click", () => {
+  const rows = filteredDeploys();
+  const csv = "id,service,status,environment,branch,commit,author,duration,minutes_ago\n" +
+    rows.map(d => [d.id,d.service,d.status,d.env,d.branch,d.commit,d.author,d.dur,Math.round(d.mins)]
+      .map(v => '"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = "forge-deploys.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Exported "+rows.length+" deploys to <b>forge-deploys.csv</b>.");
+});
+
+/* ---------------- live simulation ---------------- */
+$("#btn-live").addEventListener("click", function(){
+  state.live = !state.live;
+  this.setAttribute("aria-pressed", state.live);
+  this.querySelector("use").setAttribute("href", state.live ? "#i-pause" : "#i-play");
+  this.querySelector("span").textContent = state.live ? "Live" : "Paused";
+  toast(state.live ? "Live updates resumed." : "Live updates paused — the fleet carries on without you.");
+});
+const liveRnd = mulberry(777);
+setInterval(() => {
+  if(!state.live || document.hidden) return;
+  kpiValues.req = 11590 + (liveRnd()-0.5)*620;
+  kpiValues.err = Math.max(0.2, 0.62 + (liveRnd()-0.5)*0.22);
+  kpiValues.lat = 238 + (liveRnd()-0.5)*36;
+  kpiValues.dep = 17 + deploys.filter(d => d.id.startsWith("dpl_new")).length;
+  renderKpis();
+  const s = seriesCache[state.metric+"|"+state.range];
+  if(s && state.view === "overview"){
+    const m = metrics[state.metric];
+    const last = s.cur[s.cur.length-1];
+    s.cur.push(Math.max(m.base*0.2, last + (liveRnd()-0.48)*m.amp*0.16));
+    s.cur.shift(); s.prev.push(s.prev[s.prev.length-1]); s.prev.shift();
+    renderChart();
+  }
+  deploys.forEach(d => { if(d.status==="running"||d.status==="queued") d.mins += 0.05; });
+  $("#foot-updated").textContent = "updated just now · sample data";
+}, 2600);
+
+/* ---------------- command palette ---------------- */
+let paletteItems = [], paletteSel = 0;
+function buildPalette(q){
+  q = q.toLowerCase();
+  const items = [];
+  Object.keys(viewTitles).forEach(v => items.push({icon:"i-grid", label:"Go to "+viewTitles[v], hint:"view", run:() => goto(v)}));
+  items.push({icon:"i-rocket", label:"Start a new deploy", hint:"action", run:() => startDeploy()});
+  items.push({icon:"i-density", label:"Toggle compact density", hint:"action", run:() => $("#btn-density").click()});
+  services.forEach(s => items.push({icon:"i-server", label:s.name, hint:s.health, run:() => { goto("services"); openDrawer("service", s.name); }}));
+  deploys.forEach(d => items.push({icon:"i-rocket", label:d.service+" · "+d.id, hint:d.status, run:() => { goto("deploys"); openDrawer("deploy", d.id); }}));
+  paletteItems = items.filter(i => !q || i.label.toLowerCase().includes(q)).slice(0, 9);
+  paletteSel = 0;
+  $("#palette-list").innerHTML = paletteItems.length
+    ? paletteItems.map((i, ix) => '<button class="p-item'+(ix===paletteSel?" sel":"")+'" data-ix="'+ix+'"><svg><use href="#'+i.icon+'"/></svg>'+esc(i.label)+'<span class="hint">'+esc(i.hint)+'</span></button>').join("")
+    : '<div class="p-empty">Nothing matches — try a service name.</div>';
+}
+function openPalette(){
+  $("#palette-wrap").classList.add("open");
+  $("#palette-input").value = "";
+  buildPalette("");
+  $("#palette-input").focus();
+}
+function closePalette(){ $("#palette-wrap").classList.remove("open"); }
+$("#btn-palette").addEventListener("click", openPalette);
+$("#palette-wrap").addEventListener("click", e => { if(e.target === e.currentTarget) closePalette(); });
+$("#palette-input").addEventListener("input", e => buildPalette(e.target.value.trim()));
+$("#palette-list").addEventListener("click", e => {
+  const b = e.target.closest(".p-item"); if(!b) return;
+  const item = paletteItems[Number(b.dataset.ix)];
+  closePalette(); if(item) item.run();
+});
+document.addEventListener("keydown", e => {
+  if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); openPalette(); return; }
+  if(e.key === "Escape"){
+    if($("#palette-wrap").classList.contains("open")) closePalette();
+    else if(state.drawer) closeDrawer();
+    else { document.body.classList.remove("nav-open"); $("#scrim").classList.remove("show"); }
+    return;
+  }
+  if($("#palette-wrap").classList.contains("open")){
+    if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+      e.preventDefault();
+      paletteSel = Math.max(0, Math.min(paletteItems.length-1, paletteSel + (e.key==="ArrowDown"?1:-1)));
+      $$(".p-item").forEach((el, ix) => el.classList.toggle("sel", ix === paletteSel));
+    }
+    if(e.key === "Enter" && paletteItems[paletteSel]){
+      const item = paletteItems[paletteSel]; closePalette(); item.run();
+    }
+  }
+});
+
+/* ---------------- init ---------------- */
+renderKpis();
+renderChart();
+renderHealth();
+renderDeploys();
+renderServices();
+renderFeed();
+renderAlerts();
+$("#foot-updated").textContent = "sample data · generated for demonstration";
+</script>
+</body>
+</html>
