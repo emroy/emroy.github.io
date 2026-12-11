@@ -8,7 +8,7 @@
 <title>Relay — Social Media Management</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500;700&family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f7f8fc; --surface:#ffffff; --surface2:#f1f3fa; --ink:#12141f; --muted:#5b6172;
@@ -648,28 +648,30 @@ html{scroll-padding-top:104px}
 .site-logo small{display:block;font-family:"Public Sans",system-ui,sans-serif;font-size:10px;font-weight:500;
   letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-top:2px}
 .site-header nav.main{display:flex;align-items:center;gap:clamp(12px,1.9vw,30px);margin-left:auto;flex-wrap:nowrap;width:auto}
-.site-header nav.main a{font-family:"Public Sans",system-ui,sans-serif;font-size:13.5px;font-weight:500;
-  white-space:nowrap;color:#c6cbdf;padding:10px 2px;min-height:0;border-radius:0;position:relative;
+.site-header nav.main a{font-family:"Public Sans",system-ui,sans-serif;font-size:13.5px;font-weight:500;line-height:1.2;
+  white-space:nowrap;color:#c6cbdf;padding:10px 2px;min-height:0;border-radius:0;position:relative;box-sizing:border-box;
   text-decoration:none;display:inline-flex;align-items:center;transition:color .25s}
 .site-header nav.main a::after{content:"";position:absolute;left:0;right:100%;bottom:4px;height:2px;
   border-radius:2px;background:var(--grad);transition:right .3s ease}
 .site-header nav.main a:hover{background:none;color:var(--ink);box-shadow:none}
 .site-header nav.main a:hover::after,.site-header nav.main a.current::after{right:0}
 .site-header nav.main a.current{color:var(--ink)}
-.site-header nav.main a.enquire{background:var(--grad);color:#fff;padding:11px 22px;border-radius:999px;
+.site-header{--site-grad:linear-gradient(92deg,#22d3ee,#6366f1 52%,#a855f7)}
+.site-header nav.main a.enquire{background:var(--site-grad);color:#fff;padding:11px 22px;border-radius:999px;
+  font-family:"Public Sans",system-ui,sans-serif;font-size:13.5px;font-weight:500;line-height:1.2;min-height:0;box-sizing:border-box;
   transition:transform .25s,box-shadow .25s}
 .site-header nav.main a.enquire::after{display:none}
-.site-header nav.main a.enquire:hover{background:var(--grad);color:#fff;transform:translateY(-1px);
+.site-header nav.main a.enquire:hover{background:var(--site-grad);color:#fff;transform:translateY(-1px);
   box-shadow:0 10px 24px rgba(0,0,0,.25)}
 .site-header .lang{display:flex;align-items:center;gap:0;background:rgba(255,255,255,.05);
-  border:1px solid rgba(167,139,250,.22);border-radius:999px;padding:3px;flex:none;
+  border:1px solid var(--line);border-radius:999px;padding:3px;flex:none;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .site-header .lang button{background:none;border:none;cursor:pointer;
-  font-family:"Public Sans",system-ui,sans-serif;font-size:12px;font-weight:600;letter-spacing:.08em;
-  color:var(--muted);padding:7px 13px;min-height:32px;border-radius:999px;transition:all .25s}
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.08em;line-height:1.2;
+  color:var(--muted);padding:7px 13px;min-height:0;box-sizing:border-box;border-radius:999px;transition:all .25s}
 .site-header .lang button:hover{color:var(--ink)}
-.site-header .lang button[aria-pressed="true"]{background:var(--grad);color:#fff;
-  box-shadow:0 4px 12px rgba(167,139,250,.35)}
+.site-header .lang button[aria-pressed="true"]{background:var(--site-grad);color:#fff;
+  box-shadow:0 4px 12px rgba(168,85,247,.35)}
 .site-header .lang button:focus-visible,.site-header .burger:focus-visible,
 .site-header nav.main a:focus-visible,.site-logo:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 .site-header .burger{display:none;background:rgba(255,255,255,.05);border:1px solid rgba(167,139,250,.22);
@@ -698,6 +700,24 @@ html{scroll-padding-top:104px}
   .site-header .site-bar{width:auto;background:none;border-radius:0;gap:10px}
 }
 
+/* ===== top bar typography — exact homepage weights (no inherited bold) =====
+   Overrides the earlier .logo (Sora 800) and .topnav a (Manrope 600) rules,
+   which were making Relay's bar read heavier than the rest of the site. */
+.site-header .site-logo{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:600}
+.site-header .site-logo .mark{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;font-size:16px}
+.site-header .site-logo .name{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:600;font-size:19px}
+.site-header .site-logo small{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500;font-size:10px;
+  letter-spacing:.26em;text-transform:uppercase}
+.site-header nav.main a{font-family:"Public Sans",system-ui,sans-serif;font-weight:500;font-size:13.5px}
+.site-header nav.main a.enquire{font-family:"Public Sans",system-ui,sans-serif;font-weight:500;font-size:13.5px}
+.site-header .lang button{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;font-size:12px}
+@media(max-width:1080px){
+  .site-header nav.main a{font-size:15px}
+}
+@media(max-width:420px){
+  .site-header .site-logo .name{font-size:17px}
+}
+
 </style>
 </head>
 <body>
@@ -721,7 +741,7 @@ html{scroll-padding-top:104px}
       <a href="/#contact">Contact</a>
       <a class="enquire" href="mailto:emroynoir@gmail.com">Enquire</a>
     </nav>
-    <div class="lang-toggle lang" role="group" aria-label="Language / Idioma">
+    <div class="lang" role="group" aria-label="Language / Idioma">
       <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button>
     </div>
     <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="siteNav">☰</button>
