@@ -283,8 +283,23 @@ body{padding-top:52px !important}
 .rp-links a{position:relative;padding:6px 2px}
 .rp-links a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:2px;border-radius:2px;background:linear-gradient(92deg,#00e5ff,#6366f1 52%,#a855f7);transition:right .3s ease}
 .rp-links a:hover::after{right:0}
-@media(max-width:640px){.rp-bar{gap:12px}.rp-logo span.rp-name{display:none}.rp-links{gap:14px}.rp-links a{font-size:12.5px}}
-.side{top:52px !important;height:calc(100dvh - 52px) !important}.topbar{top:52px !important}.drawer{top:52px !important}</style>
+.rp-bar{box-sizing:border-box}
+.rp-links{display:flex !important;flex-direction:row !important;align-items:center;overflow:visible !important;padding:0 !important}
+.rp-links a{display:inline-block !important;visibility:visible !important}
+.rp-short{display:none}
+@media(max-width:640px){.rp-bar{gap:10px;padding:0 14px}.rp-logo span.rp-name{display:none}.rp-links{gap:16px}.rp-links a{font-size:13px;padding:8px 2px}.rp-long{display:none}.rp-short{display:inline}}
+.side{top:52px !important;height:calc(100dvh - 52px) !important}.topbar{top:52px !important}.drawer{top:52px !important}
+.scrim{top:52px !important}
+@media(max-width:760px){
+  .topbar{flex-wrap:nowrap !important;gap:10px;padding:10px 14px}
+  .topbar h1{font-size:18px;white-space:nowrap}
+  .sample-badge{display:none !important}
+  .top-actions{margin-left:auto;flex-wrap:nowrap}
+  .seg button{padding:5px 8px;font-size:12px}
+  #export-btn{padding:8px 10px;font-size:0}
+  #export-btn svg{width:16px;height:16px}
+}
+</style>
 </head>
 <body>
 <div class="rp-bar" role="navigation" aria-label="Ryan Philbert site">
@@ -292,7 +307,7 @@ body{padding-top:52px !important}
   <nav class="rp-links">
     <a href="/">Home</a>
     <a href="/portfolio/">Portfolio</a>
-    <a href="/social-media-management/">Social Media Management</a>
+    <a href="/social-media-management/"><span class="rp-long">Social Media Management</span><span class="rp-short">Social</span></a>
   </nav>
 </div>
 
