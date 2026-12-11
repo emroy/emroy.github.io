@@ -233,8 +233,31 @@
     .reveal{transition:none;opacity:1;transform:none}
   }
 </style>
+<style>
+/* rp-site-bar */
+body{padding-top:52px !important}
+.rp-bar{position:fixed;top:0;left:0;right:0;height:52px;z-index:9999;display:flex;align-items:center;gap:22px;padding:0 clamp(16px,4vw,40px);background:rgba(7,9,18,.78);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(35,41,67,.9);font-family:"Public Sans",system-ui,sans-serif}
+.rp-bar a{color:#c6cbdf;text-decoration:none;font-size:13.5px;font-weight:500;white-space:nowrap;transition:color .25s}
+.rp-bar a:hover{color:#f4f6ff}
+.rp-logo{display:flex;align-items:center;gap:10px;color:#f4f6ff !important;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:600;font-size:16px}
+.rp-mark{width:34px;height:30px;border-radius:9px;background:linear-gradient(140deg,rgba(0,229,255,.16),rgba(168,85,247,.22));border:1px solid rgba(103,232,249,.4);display:grid;place-items:center;color:#67e8f9;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:13px;letter-spacing:-.04em}
+.rp-links{display:flex;align-items:center;gap:clamp(14px,2.5vw,28px);margin-left:auto}
+.rp-links a{position:relative;padding:6px 2px}
+.rp-links a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:2px;border-radius:2px;background:linear-gradient(92deg,#00e5ff,#6366f1 52%,#a855f7);transition:right .3s ease}
+.rp-links a:hover::after{right:0}
+@media(max-width:640px){.rp-bar{gap:12px}.rp-logo span.rp-name{display:none}.rp-links{gap:14px}.rp-links a{font-size:12.5px}}
+body>header{top:52px !important}</style>
 </head>
 <body>
+<div class="rp-bar" role="navigation" aria-label="Ryan Philbert site">
+  <a class="rp-logo" href="/"><span class="rp-mark">&gt;_</span><span class="rp-name">Ryan Philbert</span></a>
+  <nav class="rp-links">
+    <a href="/">Home</a>
+    <a href="/portfolio/">Portfolio</a>
+    <a href="/social-media-management/">Social Media Management</a>
+  </nav>
+</div>
+
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="nebula a" aria-hidden="true"></div>
 <div class="nebula b" aria-hidden="true"></div>

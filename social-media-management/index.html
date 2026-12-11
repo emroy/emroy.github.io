@@ -8,7 +8,7 @@
 <title>Relay — Social Media Management</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500;700&family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f7f8fc; --surface:#ffffff; --surface2:#f1f3fa; --ink:#12141f; --muted:#5b6172;
@@ -629,6 +629,75 @@ textarea:focus,input:focus{outline-color:var(--teal)}
 @media (max-width:960px){.api-panel{grid-template-columns:1fr;padding:24px 20px}}
 @media (max-width:560px){.code-body{font-size:.78rem;padding:15px 16px}.term-line{font-size:.76rem}}
 
+
+/* ===== site top bar — same type as the homepage ===== */
+html{scroll-padding-top:104px}
+.site-header{position:sticky;top:0;z-index:60;background:rgba(10,11,20,.72);
+  backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+  border-bottom:1px solid rgba(167,139,250,.18)}
+.site-header .site-bar{width:auto;background:none;border-radius:0;display:flex;align-items:center;gap:28px;min-height:88px;
+  padding-top:12px;padding-bottom:12px;flex-wrap:nowrap;position:relative}
+.site-logo{display:flex;align-items:center;gap:12px;white-space:nowrap;text-decoration:none;flex:none}
+.site-logo .mark{width:42px;height:38px;min-width:42px;border-radius:12px;padding:0;
+  background:linear-gradient(140deg,rgba(34,211,238,.16),rgba(167,139,250,.22));
+  border:1px solid rgba(103,232,249,.4);display:grid;place-items:center;color:#67e8f9;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:16px;letter-spacing:-.04em;
+  box-shadow:0 8px 24px rgba(34,211,238,.16),0 8px 24px rgba(167,139,250,.18)}
+.site-logo .name{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:600;font-size:19px;
+  color:var(--ink);letter-spacing:.01em;line-height:1.15}
+.site-logo small{display:block;font-family:"Public Sans",system-ui,sans-serif;font-size:10px;font-weight:500;
+  letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.site-header nav.main{display:flex;align-items:center;gap:clamp(12px,1.9vw,30px);margin-left:auto;flex-wrap:nowrap;width:auto}
+.site-header nav.main a{font-family:"Public Sans",system-ui,sans-serif;font-size:13.5px;font-weight:500;
+  white-space:nowrap;color:#c6cbdf;padding:10px 2px;min-height:0;border-radius:0;position:relative;
+  text-decoration:none;display:inline-flex;align-items:center;transition:color .25s}
+.site-header nav.main a::after{content:"";position:absolute;left:0;right:100%;bottom:4px;height:2px;
+  border-radius:2px;background:var(--grad);transition:right .3s ease}
+.site-header nav.main a:hover{background:none;color:var(--ink);box-shadow:none}
+.site-header nav.main a:hover::after,.site-header nav.main a.current::after{right:0}
+.site-header nav.main a.current{color:var(--ink)}
+.site-header nav.main a.enquire{background:var(--grad);color:#fff;padding:11px 22px;border-radius:999px;
+  transition:transform .25s,box-shadow .25s}
+.site-header nav.main a.enquire::after{display:none}
+.site-header nav.main a.enquire:hover{background:var(--grad);color:#fff;transform:translateY(-1px);
+  box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.site-header .lang{display:flex;align-items:center;gap:0;background:rgba(255,255,255,.05);
+  border:1px solid rgba(167,139,250,.22);border-radius:999px;padding:3px;flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.site-header .lang button{background:none;border:none;cursor:pointer;
+  font-family:"Public Sans",system-ui,sans-serif;font-size:12px;font-weight:600;letter-spacing:.08em;
+  color:var(--muted);padding:7px 13px;min-height:32px;border-radius:999px;transition:all .25s}
+.site-header .lang button:hover{color:var(--ink)}
+.site-header .lang button[aria-pressed="true"]{background:var(--grad);color:#fff;
+  box-shadow:0 4px 12px rgba(167,139,250,.35)}
+.site-header .lang button:focus-visible,.site-header .burger:focus-visible,
+.site-header nav.main a:focus-visible,.site-logo:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.site-header .burger{display:none;background:rgba(255,255,255,.05);border:1px solid rgba(167,139,250,.22);
+  border-radius:12px;width:44px;height:44px;min-height:44px;cursor:pointer;font-size:18px;color:var(--ink);flex:none}
+.crumbs .sample-pill{margin-left:6px}
+@media(max-width:1080px){
+  .site-header .site-bar{width:auto;background:none;border-radius:0;gap:14px}
+  .site-header nav.main{display:none;position:absolute;top:calc(100% + 10px);left:12px;right:12px;
+    flex-direction:column;align-items:stretch;gap:2px;background:rgba(14,17,32,.98);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(167,139,250,.25);border-radius:18px;padding:14px;
+    box-shadow:0 24px 48px rgba(0,0,0,.45);margin-left:0;width:auto}
+  .site-header nav.main.open{display:flex}
+  .site-header nav.main a{padding:13px 14px;font-size:15px;border-radius:12px}
+  .site-header nav.main a:hover{background:#171c33}
+  .site-header nav.main a::after{display:none}
+  .site-header nav.main a.current{background:rgba(124,92,255,.16)}
+  .site-header nav.main a.enquire{text-align:center;justify-content:center;margin-top:8px}
+  .site-header .lang{margin-left:auto}
+  .site-header .burger{display:block}
+  .site-logo small{display:none}
+}
+@media(max-width:420px){
+  .site-logo .name{font-size:17px}
+  .site-header .lang button{padding:7px 10px}
+  .site-header .site-bar{width:auto;background:none;border-radius:0;gap:10px}
+}
+
 </style>
 </head>
 <body>
@@ -640,30 +709,29 @@ textarea:focus,input:focus{outline-color:var(--teal)}
   <span class="ring r2" data-parallax="0.08"></span>
 </div>
 
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true">&gt;<span class="cursor">_</span></span>Relay</a>
-    <span class="sample-pill">SAMPLE DATA</span>
-    <nav class="topnav" aria-label="Page sections">
-      <a href="/">Home</a>
-      <a href="https://emroy.github.io/portfolio/">Portfolio</a>
-      <a href="#console">Console</a>
-      <a href="#distribution">Distribution</a>
-      <a href="#clients">How it works</a>
-      <a class="nav-cta" href="#hire">Hire me</a>
+<header class="topbar site-header">
+  <div class="wrap topbar-in site-bar">
+    <a class="logo site-logo" href="/"><span class="mark" aria-hidden="true">&gt;_</span><span class="name">Ryan Philbert<small data-en="Spain" data-es="España">Spain</small></span></a>
+    <nav class="topnav main" id="siteNav" aria-label="Main navigation">
+      <a href="/#about">About</a>
+      <a href="/#work">Work</a>
+      <a href="/#projects">Projects</a>
+      <a href="/portfolio/">Portfolio</a>
+      <a class="current" href="/social-media-management/" aria-current="page" data-en="Social Media Management" data-es="Redes sociales">Social Media Management</a>
+      <a href="/#contact">Contact</a>
+      <a class="enquire" href="mailto:emroynoir@gmail.com">Enquire</a>
     </nav>
-    <div class="lang-toggle" role="group" aria-label="Language / Idioma">
-      <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      <span aria-hidden="true">/</span>
-      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    <div class="lang-toggle lang" role="group" aria-label="Language / Idioma">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button>
     </div>
+    <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="siteNav">☰</button>
   </div>
 </header>
 
 <main id="top">
   <!-- ================= HERO ================= -->
   <div class="wrap hero">
-    <p class="crumbs"><span>Portfolio</span><span aria-hidden="true">→</span><b>Social Media Management</b></p>
+    <p class="crumbs"><span>Portfolio</span><span aria-hidden="true">→</span><b>Social Media Management</b><span class="sample-pill">SAMPLE DATA</span></p>
     <div class="hero-grid">
       <div>
         <h1>Your social media, <span class="hl">handled end to end.</span></h1>
@@ -1373,6 +1441,8 @@ textarea:focus,input:focus{outline-color:var(--teal)}
     "ALL DATA IS SAMPLE":"TODOS LOS DATOS SON DE EJEMPLO",
     "Page sections":"Secciones de la página",
     "Console":"Consola","Distribution":"Distribución","How it works":"Cómo funciona","Hire me":"Contrátame",
+    "About":"Sobre mí","Work":"Trayectoria","Projects":"Proyectos","Contact":"Contacto","Enquire":"Consultar",
+    "Main navigation":"Navegación principal","Open menu":"Abrir menú","Close menu":"Cerrar menú",
     "Portfolio":"Portafolio","Social Media Management":"Gestión de Redes Sociales",
     "Your social media,":"Tus redes sociales,","handled end to end.":"gestionadas de principio a fin.",
     "I plan, write, design and schedule your content across Instagram, TikTok, LinkedIn, X and YouTube — then manage the comments and report back on what worked. You approve everything before it posts, and you never have to open six apps again. Below is Relay, the working console behind the service.":
@@ -1658,12 +1728,15 @@ textarea:focus,input:focus{outline-color:var(--teal)}
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode:function(node){
         var el = node.parentElement;
-        if(!el || el.closest("script,style,textarea,[data-preview-text]")) return NodeFilter.FILTER_REJECT;
+        if(!el || el.closest("script,style,textarea,[data-preview-text],[data-es]")) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
     var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function(n){ n.nodeValue = translateText(n.nodeValue, lang); });
+    root.querySelectorAll("[data-es]").forEach(function(el){
+      el.textContent = lang==="es" ? el.dataset.es : el.dataset.en;
+    });
     root.querySelectorAll("[placeholder],[aria-label]").forEach(function(el){
       ["placeholder","aria-label"].forEach(function(attr){
         if(el.hasAttribute(attr)) el.setAttribute(attr, translateText(el.getAttribute(attr), lang));
@@ -1762,6 +1835,37 @@ textarea:focus,input:focus{outline-color:var(--teal)}
       });
     }
   }
+})();
+</script>
+<script>
+(function(){
+  var burger=document.getElementById("burger");
+  var nav=document.getElementById("siteNav");
+  if(!burger||!nav) return;
+  function label(open){
+    var es=document.documentElement.lang==="es";
+    burger.setAttribute("aria-label", open ? (es?"Cerrar menú":"Close menu") : (es?"Abrir menú":"Open menu"));
+  }
+  function setOpen(open){
+    nav.classList.toggle("open",open);
+    burger.setAttribute("aria-expanded",open?"true":"false");
+    burger.textContent=open?"✕":"☰";
+    label(open);
+  }
+  burger.addEventListener("click",function(){ setOpen(!nav.classList.contains("open")); });
+  nav.addEventListener("click",function(e){ if(e.target.closest("a")) setOpen(false); });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&nav.classList.contains("open")){ setOpen(false); burger.focus(); }
+  });
+  document.addEventListener("click",function(e){
+    if(nav.classList.contains("open")&&!e.target.closest(".site-header")) setOpen(false);
+  });
+  window.addEventListener("resize",function(){
+    if(window.innerWidth>1080&&nav.classList.contains("open")) setOpen(false);
+  });
+  document.querySelectorAll("[data-lang]").forEach(function(b){
+    b.addEventListener("click",function(){ label(nav.classList.contains("open")); });
+  });
 })();
 </script>
 </body>
