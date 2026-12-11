@@ -1,0 +1,1768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Relay — Social Media Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f8fc; --surface:#ffffff; --surface2:#f1f3fa; --ink:#12141f; --muted:#5b6172;
+  --line:#e5e8f2; --coral:#ff4d6d; --coral-soft:#ffe9ee; --teal:#00a98f; --teal-soft:#dcf5f0;
+  --amber:#f59e0b; --amber-soft:#fdf0d7; --violet:#7c5cff; --violet-soft:#ece7ff;
+  --blue:#2f7bff; --blue-soft:#e2edff; --dark:#141625; --dark2:#1f2238;
+  --grad:linear-gradient(92deg,#ff4d6d,#ff8a3d 38%,#7c5cff 72%,#00b39b);
+  --shadow:0 24px 60px rgba(28,32,74,.14); --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,sans-serif;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:40px;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.02em;text-decoration:none}
+.logo-mark{width:32px;height:32px;border-radius:10px;background:var(--coral);display:grid;place-items:center;color:#fff;flex:none}
+.logo-mark svg{width:18px;height:18px}
+.topnav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.topnav a{text-decoration:none;font-weight:600;font-size:.92rem;color:var(--muted);padding:9px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.topnav a:hover{background:var(--surface2);color:var(--ink)}
+.sample-pill{font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:600;letter-spacing:.06em;
+  background:var(--amber-soft);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);
+  padding:5px 10px;border-radius:999px;white-space:nowrap}
+
+/* ---------- hero ---------- */
+.hero{padding:52px 0 40px}
+.crumbs{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.crumbs b{color:var(--coral);font-weight:600}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;margin-top:18px}
+h1{font-size:clamp(2.1rem,5.2vw,3.6rem);line-height:1.04;letter-spacing:-.03em;margin:0 0 16px;font-weight:800}
+h1 .hl{color:var(--coral)}
+.lede{font-size:1.08rem;color:var(--muted);max-width:34rem;margin:0 0 24px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px}
+.btn{border:0;border-radius:12px;padding:12px 20px;font-weight:700;font-size:.95rem;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:46px}
+.btn-primary{background:var(--coral);color:#fff}
+.btn-primary:hover{background:#d13350}
+.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--muted)}
+.portfolio-row{border-top:1px solid var(--line);padding-top:18px}
+.portfolio-row p{margin:0 0 12px;font-size:.88rem;color:var(--muted);font-weight:600}
+.pieces{display:flex;gap:8px;flex-wrap:wrap}
+.piece{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px 8px 10px;font-size:.88rem;font-weight:700;min-height:40px}
+.piece span{font-weight:500;color:var(--muted)}
+.piece .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.piece.active{border-color:var(--coral);background:var(--coral-soft)}
+.piece.active span{color:var(--coral)}
+
+/* phone mockup */
+.stage{position:relative;display:flex;justify-content:center;padding:8px 0 26px}
+.phone{width:min(300px,82vw);background:var(--dark);border-radius:42px;padding:11px;box-shadow:var(--shadow);position:relative;z-index:2}
+.phone-screen{background:#fff;color:#141a22;border-radius:33px;overflow:hidden}
+.notch{width:96px;height:22px;background:var(--dark);border-radius:0 0 14px 14px;margin:0 auto}
+.ig-head{display:flex;align-items:center;gap:9px;padding:10px 14px}
+.avatar{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.8rem;
+  background:conic-gradient(from 210deg,#ff4d6d,#ff9f1c,#7c5cff,#ff4d6d)}
+.avatar i{width:28px;height:28px;border-radius:50%;background:#141a22;display:grid;place-items:center;font-style:normal}
+.ig-head b{font-size:.86rem;display:block;line-height:1.2}
+.ig-head small{color:#7a8794;font-size:.72rem}
+.ig-head .dots{margin-left:auto;color:#7a8794;letter-spacing:2px;font-weight:800}
+.ig-media{aspect-ratio:1/1.02;position:relative;overflow:hidden;background:linear-gradient(150deg,#1c2632 0%,#31435a 55%,#ff4d6d 135%)}
+.ig-media svg{position:absolute;inset:0;width:100%;height:100%}
+.ig-media .media-copy{position:absolute;left:18px;bottom:16px;right:18px;color:#fff}
+.ig-media .media-copy small{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.14em;opacity:.85}
+.ig-media .media-copy b{display:block;font-size:1.28rem;line-height:1.15;letter-spacing:-.02em;margin-top:4px}
+.ig-actions{display:flex;gap:14px;padding:11px 14px 2px;font-size:1.05rem;align-items:center}
+.ig-actions .save{margin-left:auto}
+.ig-body{padding:4px 14px 16px;font-size:.83rem}
+.ig-body p{margin:3px 0}
+.ig-body .muted{color:#7a8794}
+.float-card{position:absolute;z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);padding:11px 14px;font-size:.8rem;max-width:210px}
+.float-card b{display:block;font-size:.84rem}
+.float-card span{color:var(--muted)}
+.float-a{left:0;top:34px}
+.float-b{right:0;bottom:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;font-size:.66rem;font-weight:600;
+  letter-spacing:.05em;padding:3px 8px;border-radius:999px;text-transform:uppercase}
+.tag .dot{width:7px;height:7px;border-radius:50%}
+.tag-coral{background:var(--coral-soft);color:var(--coral)} .tag-coral .dot{background:var(--coral)}
+.tag-teal{background:var(--teal-soft);color:var(--teal)} .tag-teal .dot{background:var(--teal)}
+.tag-amber{background:var(--amber-soft);color:var(--amber)} .tag-amber .dot{background:var(--amber)}
+.tag-violet{background:var(--violet-soft);color:var(--violet)} .tag-violet .dot{background:var(--violet)}
+.tag-blue{background:var(--blue-soft);color:var(--blue)} .tag-blue .dot{background:var(--blue)}
+
+/* ---------- sections ---------- */
+section.block{padding:44px 0}
+.sec-head{max-width:42rem;margin-bottom:26px}
+.sec-head h2{font-size:clamp(1.55rem,3.4vw,2.15rem);letter-spacing:-.025em;line-height:1.12;margin:0 0 10px;font-weight:800}
+.sec-head p{color:var(--muted);margin:0;font-size:1rem}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);margin:0 0 10px}
+
+/* ---------- console ---------- */
+.console{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+  display:grid;grid-template-columns:216px 1fr;min-height:640px}
+.side{background:var(--dark);color:#c7d2de;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.side .workspace{display:flex;gap:10px;align-items:center;padding:4px 8px 16px;border-bottom:1px solid #2a3644;margin-bottom:14px}
+.side .workspace b{color:#fff;font-size:.92rem;display:block;line-height:1.25}
+.side .workspace small{font-size:.74rem;color:#8fa1b3}
+.ws-badge{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,var(--coral),var(--violet));display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.side button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;color:inherit;
+  padding:11px 12px;border-radius:11px;font-weight:600;font-size:.93rem;min-height:44px}
+.side button svg{width:18px;height:18px;flex:none;opacity:.85}
+.side button:hover{background:var(--dark2);color:#fff}
+.side button[aria-selected="true"]{background:var(--coral);color:#fff}
+.side .count{margin-left:auto;background:#2a3644;color:#c7d2de;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px}
+.side button[aria-selected="true"] .count{background:rgba(255,255,255,.25);color:#fff}
+.side-foot{margin-top:auto;padding:14px 8px 2px;border-top:1px solid #2a3644;font-size:.76rem;color:#8fa1b3}
+.side-foot b{color:#fff;display:block;font-size:.82rem}
+.panel{padding:26px 28px 30px;min-width:0}
+.panel[hidden]{display:none}
+.panel-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.panel-head h3{margin:0;font-size:1.3rem;letter-spacing:-.02em}
+.panel-head p{margin:3px 0 0;color:var(--muted);font-size:.92rem}
+.panel-head .spacer{margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:var(--surface2);border-radius:14px;padding:16px}
+.kpi small{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:block}
+.kpi b{font-size:1.55rem;letter-spacing:-.02em;display:block;margin:4px 0 2px}
+.kpi span{font-size:.8rem;font-weight:700}
+.up{color:var(--teal)} .down{color:var(--coral)}
+
+/* distribution flow */
+.flow{background:var(--surface2);border-radius:16px;padding:22px;margin-bottom:22px}
+.flow h4,.card h4{margin:0 0 4px;font-size:1rem;letter-spacing:-.01em}
+.flow>p{margin:0 0 18px;color:var(--muted);font-size:.9rem}
+.flow-grid{display:grid;grid-template-columns:1fr auto 1.35fr;gap:16px;align-items:center}
+.flow-source{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.flow-source b{display:block;margin-bottom:4px}
+.flow-source p{margin:0;color:var(--muted);font-size:.86rem}
+.flow-arrow{color:var(--coral);display:grid;place-items:center}
+.flow-arrow svg{width:34px;height:34px}
+.platforms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.platform{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:.88rem}
+.platform b{display:block;line-height:1.2}
+.platform span{color:var(--muted);font-size:.78rem}
+.picon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.78rem;flex:none}
+.pi-ig{background:linear-gradient(140deg,#ff4d6d,#ff9f1c)} .pi-tt{background:#141a22} .pi-x{background:#000}
+.pi-in{background:#2b7de0} .pi-yt{background:#d92d20} .pi-th{background:#2b2f45}
+
+.two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card .sub{color:var(--muted);font-size:.88rem;margin:0 0 14px}
+.post-row{display:flex;gap:12px;padding:13px 0;border-top:1px solid var(--line);align-items:flex-start}
+.post-row:first-of-type{border-top:0;padding-top:2px}
+.post-row .when{font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--muted);white-space:nowrap;padding-top:3px;min-width:76px}
+.post-row b{font-size:.93rem;display:block;line-height:1.35}
+.post-row p{margin:2px 0 0;color:var(--muted);font-size:.84rem}
+.post-row .tag{margin-left:auto;flex:none}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.day{background:var(--surface2);border-radius:14px;padding:12px;min-height:190px}
+.day.today{outline:2px solid var(--coral);outline-offset:-2px}
+.day h5{margin:0 0 10px;font-size:.8rem;display:flex;justify-content:space-between;color:var(--muted);font-family:"IBM Plex Mono",monospace;font-weight:600}
+.day h5 b{color:var(--ink);font-size:.95rem}
+.slot{border-radius:10px;padding:9px 10px;font-size:.78rem;margin-bottom:8px;background:var(--surface);border-left:4px solid var(--muted);line-height:1.35}
+.slot b{display:block;font-size:.8rem}
+.slot span{color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:.68rem}
+.slot.coral{border-color:var(--coral)} .slot.teal{border-color:var(--teal)} .slot.violet{border-color:var(--violet)}
+.slot.blue{border-color:var(--blue)} .slot.amber{border-color:var(--amber)}
+.empty{color:var(--muted);font-size:.78rem;border:1px dashed var(--line);border-radius:10px;padding:9px 10px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+
+/* composer */
+.composer-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+label.f-label{font-weight:700;font-size:.9rem;display:block;margin:0 0 8px}
+textarea{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px;
+  min-height:132px;resize:vertical;font-size:.98rem;line-height:1.5}
+textarea:focus,input:focus{outline:2px solid var(--coral);outline-offset:1px;border-color:transparent}
+.char-row{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem;margin:7px 2px 18px}
+.char-row .over{color:var(--coral);font-weight:800}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);
+  border-radius:999px;padding:8px 14px 8px 9px;font-weight:700;font-size:.88rem;min-height:42px}
+.toggle .picon{width:24px;height:24px;border-radius:7px;font-size:.64rem}
+.toggle[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.toggle[aria-pressed="false"]{opacity:.55}
+.schedule-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.field{flex:1;min-width:150px}
+.field input{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:11px 12px;min-height:46px}
+.preview-stack{display:grid;gap:14px}
+.preview{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface)}
+.preview[hidden]{display:none}
+.preview-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.preview-head b{font-size:.92rem;display:block;line-height:1.2}
+.preview-head small{color:var(--muted);font-size:.78rem}
+.preview p{margin:0;font-size:.94rem;white-space:pre-wrap;word-break:break-word}
+.preview .media-strip{margin-top:12px;border-radius:12px;height:118px;position:relative;overflow:hidden;
+  background:linear-gradient(140deg,#1c2632,#31435a 55%,#ff4d6d 140%)}
+.preview .media-strip span{position:absolute;left:14px;bottom:11px;color:#fff;font-weight:800;font-size:.95rem;letter-spacing:-.01em}
+.preview .meta{margin-top:11px;color:var(--muted);font-size:.8rem;display:flex;gap:16px;flex-wrap:wrap}
+
+/* queue + inbox lists */
+.list{display:grid;gap:12px}
+.item{border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start;background:var(--surface)}
+.item .body{flex:1;min-width:0}
+.item b{font-size:.97rem}
+.item p{margin:3px 0 0;color:var(--muted);font-size:.9rem}
+.item .meta{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.8rem;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.mini{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:700;font-size:.86rem;min-height:42px}
+.mini:hover{border-color:var(--muted)}
+.mini.solid{background:var(--teal);border-color:var(--teal);color:#fff}
+.mini:disabled{opacity:.55;cursor:default}
+.status{font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px}
+.st-wait{background:var(--amber-soft);color:var(--amber)} .st-ok{background:var(--teal-soft);color:var(--teal)}
+.st-draft{background:var(--surface2);color:var(--muted)} .st-done{background:var(--blue-soft);color:var(--blue)}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:700;font-size:.88rem;min-height:42px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.reply-box{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--surface2)}
+.reply-box textarea{min-height:84px}
+.reply-box .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.reply-box .hint{color:var(--muted);font-size:.85rem}
+.sent-reply{margin-top:10px;background:var(--teal-soft);border-radius:10px;padding:10px 13px;font-size:.88rem}
+.sent-reply b{color:var(--teal)}
+
+/* analytics */
+.bars{display:flex;align-items:flex-end;gap:10px;height:210px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;min-width:0}
+.bar{width:min(44px,80%);border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,var(--coral),#ff8fa3);transition:height .5s ease}
+.bar.alt{background:linear-gradient(180deg,var(--teal),#3fc4b2)}
+.bar-col small{font-family:"IBM Plex Mono",monospace;font-size:.68rem;color:var(--muted)}
+.bar-col b{font-size:.78rem}
+.share-row{display:grid;grid-template-columns:110px 1fr 52px;gap:12px;align-items:center;padding:9px 0;font-size:.9rem}
+.track{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px}
+.share-row output{font-family:"IBM Plex Mono",monospace;font-size:.8rem;text-align:right;color:var(--muted)}
+
+/* clients / backend */
+.arch{display:grid;grid-template-columns:repeat(5,1fr);gap:0;align-items:stretch;margin-bottom:26px}
+.arch-step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+.arch-step+.arch-step{margin-left:26px}
+.arch-step+.arch-step::before{content:"→";position:absolute;left:-23px;top:50%;transform:translateY(-50%);
+  color:var(--coral);font-weight:800;font-size:1.05rem}
+.arch-step small{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--coral);font-weight:600}
+.arch-step b{display:block;margin:5px 0 4px;font-size:.98rem}
+.arch-step p{margin:0;color:var(--muted);font-size:.85rem}
+.client-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.client-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px}
+.client-card .icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px}
+.client-card .icon svg{width:22px;height:22px}
+.client-card h3{margin:0 0 6px;font-size:1.12rem;letter-spacing:-.01em}
+.client-card>p{margin:0 0 14px;color:var(--muted);font-size:.93rem}
+.client-card ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:.92rem}
+.client-card li{display:flex;gap:10px;align-items:flex-start}
+.client-card li::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--coral);flex:none;margin-top:8px}
+.account-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid var(--line);font-size:.92rem}
+.account-row:first-of-type{border-top:0}
+.account-row b{display:block;line-height:1.2}
+.account-row small{color:var(--muted)}
+.account-row .status{margin-left:auto}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+.role{background:var(--dark);color:#c7d2de;border-radius:18px;padding:24px}
+.role b{color:#fff;display:block;font-size:1.05rem;margin-bottom:5px}
+.role p{margin:0;font-size:.92rem}
+.role .tag{margin-bottom:13px}
+.outcomes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.outcome{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.outcome b{display:block;font-size:1.02rem;letter-spacing:-.01em;margin-bottom:5px}
+.outcome p{margin:0;color:var(--muted);font-size:.9rem}
+.outcome .num{font-family:"IBM Plex Mono",monospace;color:var(--coral);font-weight:600;font-size:.78rem;display:block;margin-bottom:10px}
+.hire{background:var(--dark);color:#c7d2de;border-radius:24px;padding:40px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.hire h2{color:#fff;font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:-.025em;line-height:1.12;margin:0 0 12px}
+.hire p{margin:0 0 22px;font-size:1rem}
+.hire ol{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.hire li{display:flex;gap:13px;align-items:flex-start;font-size:.95rem}
+.hire li b{color:#fff}
+.hire .step-n{width:28px;height:28px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;
+  display:grid;place-items:center;flex:none;font-size:.85rem}
+.hire .btn-primary{background:#fff;color:var(--dark)}
+.hire .btn-primary:hover{background:var(--coral-soft)}
+.hire .btn-ghost{background:transparent;border-color:#2b2f45;color:#fff}
+@media(max-width:960px){.outcomes{grid-template-columns:repeat(2,1fr)}.hire{grid-template-columns:1fr;padding:28px 22px}}
+@media(max-width:560px){.outcomes{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+footer b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);background:var(--dark);color:#fff;border-radius:13px;padding:13px 19px;font-weight:700;
+  font-size:.92rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .console{grid-template-columns:1fr}
+  .side{flex-direction:row;flex-wrap:wrap;padding:14px}
+  .side .workspace{width:100%;border-bottom:0;padding-bottom:8px;margin-bottom:4px}
+  .side button{width:auto;flex:1 1 30%}
+  .side-foot{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .two-col,.composer-grid,.client-grid{grid-template-columns:1fr}
+  .cal{grid-template-columns:repeat(2,1fr)}
+  .day{min-height:0}
+  .arch{grid-template-columns:1fr;gap:26px}
+  .arch-step+.arch-step{margin-left:0}
+  .arch-step+.arch-step::before{left:50%;top:-24px;transform:translateX(-50%) rotate(90deg)}
+  .roles{grid-template-columns:1fr}
+  .flow-grid{grid-template-columns:1fr}
+  .flow-arrow svg{transform:rotate(90deg)}
+  .float-a{left:0}.float-b{right:0}
+}
+@media (max-width:560px){
+  .panel{padding:20px 16px 24px}
+  .platforms{grid-template-columns:1fr}
+  .cal{grid-template-columns:1fr}
+  .item{flex-direction:column}
+  .actions{width:100%}.actions .mini{flex:1}
+  .float-card{max-width:168px;font-size:.74rem}
+  .side button{flex:1 1 42%;font-size:.88rem}
+  .share-row{grid-template-columns:86px 1fr 46px}
+}
+
+/* ===== minimal + colourful identity, shared with the new site ===== */
+html,body{overflow-x:clip}
+body{background:
+  radial-gradient(900px 520px at 88% -6%,rgba(124,92,255,.16),transparent 60%),
+  radial-gradient(820px 500px at -8% 12%,rgba(255,77,109,.13),transparent 60%),
+  radial-gradient(760px 560px at 105% 62%,rgba(0,179,155,.12),transparent 60%),
+  var(--bg)}
+h1,h2,h3,.logo,.panel-head h3,.hire h2{font-family:"Sora",system-ui,sans-serif}
+.wrap{max-width:1200px;padding:0 clamp(20px,4vw,40px)}
+.bg-orbs{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.orb,.ring{position:absolute;border-radius:50%;will-change:transform;
+  transform:translate3d(var(--mx,0px),calc(var(--py,0px) + var(--my,0px)),0)}
+.orb{filter:blur(6px);opacity:.38}
+.o1{width:340px;height:340px;right:-110px;top:6%;background:radial-gradient(circle at 32% 32%,#ffb3c2,#ff4d6d 62%,transparent 72%)}
+.o2{width:260px;height:260px;left:-100px;top:38%;background:radial-gradient(circle at 32% 32%,#b9f2e7,#00b39b 62%,transparent 72%)}
+.o3{width:300px;height:300px;right:-90px;top:72%;background:radial-gradient(circle at 32% 32%,#d6ccff,#7c5cff 62%,transparent 72%)}
+.ring{border:2px solid rgba(124,92,255,.35)}
+.r1{width:150px;height:150px;left:4%;top:16%}
+.r2{width:96px;height:96px;right:7%;top:52%;border-color:rgba(255,138,61,.45)}
+header,main,footer{position:relative;z-index:1}
+.topbar{background:rgba(255,255,255,.78);backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(229,232,242,.8)}
+.topbar-in{min-height:68px}
+.logo-mark{background:var(--grad);border-radius:12px;box-shadow:0 10px 24px rgba(255,77,109,.35)}
+.topnav a{border-radius:999px}
+.topnav a:hover{background:#fff;color:var(--ink);box-shadow:0 6px 18px rgba(28,32,74,.10)}
+.topnav a.nav-cta{background:var(--ink);color:#fff;padding:10px 18px}
+.topnav a.nav-cta:hover{background:var(--violet);color:#fff}
+.sample-pill{background:#fff;border-color:var(--line);color:var(--muted)}
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:4px;box-shadow:0 6px 18px rgba(28,32,74,.08);color:var(--muted);font-size:.8rem}
+.lang-toggle button{border:0;background:none;border-radius:999px;padding:7px 13px;min-height:36px;
+  font-weight:800;font-size:.8rem;letter-spacing:.08em;color:var(--muted);transition:.25s}
+.lang-toggle button[aria-pressed="true"]{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(124,92,255,.35)}
+.hero{padding:clamp(48px,7vw,84px) clamp(20px,4vw,40px) 48px}
+.crumbs b{color:var(--violet)}
+h1{font-size:clamp(2.5rem,5.6vw,4.3rem);font-weight:800;letter-spacing:-.035em}
+h1 .hl{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:1.13rem}
+.btn{border-radius:999px;padding:14px 26px;transition:transform .25s,box-shadow .25s,background .25s}
+.btn-primary{background:var(--grad);box-shadow:0 14px 30px rgba(255,77,109,.32)}
+.btn-primary:hover{background:var(--grad);transform:translateY(-2px);box-shadow:0 20px 38px rgba(124,92,255,.36)}
+.btn-ghost{background:rgba(255,255,255,.85);backdrop-filter:blur(8px)}
+.btn-ghost:hover{transform:translateY(-2px);border-color:var(--violet);color:var(--violet)}
+.piece{background:rgba(255,255,255,.88);transition:transform .25s,box-shadow .25s}
+.piece:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(28,32,74,.12)}
+.piece.active{border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:1.5px solid transparent}
+.piece.active span{color:var(--coral)}
+.stage{perspective:1100px}
+.phone{transform:translate3d(var(--mx,0px),calc(var(--py,0px) + var(--my,0px)),0) rotate(-1.2deg);
+  box-shadow:0 40px 80px rgba(28,32,74,.30),0 18px 40px rgba(255,77,109,.25);will-change:transform}
+.float-card{background:rgba(255,255,255,.82);backdrop-filter:blur(14px) saturate(1.5);border-color:rgba(255,255,255,.9);
+  border-radius:16px;box-shadow:0 22px 44px rgba(28,32,74,.18);will-change:transform;
+  transform:translate3d(var(--mx,0px),calc(var(--py,0px) + var(--my,0px)),0)}
+.avatar{background:conic-gradient(from 210deg,#ff4d6d,#ff8a3d,#7c5cff,#00b39b,#ff4d6d)}
+.ig-media{background:linear-gradient(150deg,#1b1e33 0%,#3b2d6e 52%,#ff4d6d 135%)}
+section.block{padding:clamp(44px,6vw,72px) 0}
+.sec-head h2{font-size:clamp(1.9rem,3.8vw,2.7rem);font-weight:700}
+.kicker{color:var(--violet);display:inline-flex;align-items:center;gap:9px}
+.kicker::before{content:"";width:26px;height:3px;border-radius:3px;background:var(--grad)}
+.outcome,.client-card,.card,.item,.preview{border-radius:20px;transition:transform .3s,box-shadow .3s}
+.outcome:hover,.client-card:hover{transform:translateY(-4px);box-shadow:0 24px 48px rgba(28,32,74,.14)}
+.outcome .num{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+  font-family:"Sora",sans-serif;font-weight:800;font-size:.95rem}
+.console{border-radius:26px;border:1.5px solid transparent;
+  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(140deg,rgba(255,77,109,.55),rgba(124,92,255,.55),rgba(0,179,155,.55)) border-box;
+  box-shadow:0 36px 80px rgba(28,32,74,.18)}
+.side{background:linear-gradient(175deg,#191b30,#2a1e52 58%,#123c38)}
+.ws-badge{background:var(--grad)}
+.side button{border-radius:12px;transition:background .25s,transform .25s}
+.side button:hover{transform:translateX(3px)}
+.side button[aria-selected="true"]{background:var(--grad);box-shadow:0 12px 26px rgba(255,77,109,.35)}
+.kpi{border-radius:16px}
+.kpi:nth-child(1){background:linear-gradient(140deg,#ffe9ee,#fff4e5)}
+.kpi:nth-child(2){background:linear-gradient(140deg,#dcf5f0,#e2edff)}
+.kpi:nth-child(3){background:linear-gradient(140deg,#ece7ff,#ffe9ee)}
+.kpi:nth-child(4){background:linear-gradient(140deg,#fdf0d7,#ffe9ee)}
+.kpi b{font-family:"Sora",sans-serif}
+.flow{background:linear-gradient(135deg,#f3f0ff,#ffeef2 55%,#e6f7f3);border-radius:20px}
+.flow-arrow{color:var(--violet)}
+.platform{transition:transform .25s,box-shadow .25s}
+.platform:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(28,32,74,.12)}
+.pi-ig{background:linear-gradient(140deg,#ff4d6d,#ff8a3d)} .pi-in{background:#2f7bff}
+.pi-yt{background:#ff3b30} .pi-th{background:#3a3f5c}
+.day{border-radius:16px}
+.day.today{outline-color:var(--violet)}
+textarea:focus,input:focus{outline-color:var(--violet)}
+.toggle[aria-pressed="true"]{border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:1.5px solid transparent}
+.preview .media-strip{background:linear-gradient(140deg,#1b1e33,#3b2d6e 55%,#ff4d6d 140%)}
+.mini{border-radius:999px;transition:transform .2s,box-shadow .2s}
+.mini:hover{transform:translateY(-1px)}
+.mini.solid{background:linear-gradient(92deg,#00a98f,#00c2a8);border-color:transparent;box-shadow:0 10px 22px rgba(0,169,143,.30)}
+.filters button[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:#fff}
+.bar{background:linear-gradient(180deg,#ff4d6d,#ff8a3d)}
+.bar.alt{background:linear-gradient(180deg,#7c5cff,#00b39b)}
+.arch-step{border-radius:20px;transition:transform .3s,box-shadow .3s}
+.arch-step:hover{transform:translateY(-4px);box-shadow:0 22px 44px rgba(28,32,74,.14)}
+.arch-step small{color:var(--violet)}
+.arch-step+.arch-step::before{color:var(--coral)}
+.client-card li::before{background:var(--grad);border-radius:50%}
+.role{border-radius:20px;background:linear-gradient(160deg,#191b30,#2a1e52)}
+.role:nth-child(2){background:linear-gradient(160deg,#123c38,#191b30)}
+.role:nth-child(3){background:linear-gradient(160deg,#4a2438,#191b30)}
+.hire{border-radius:28px;background:
+  radial-gradient(620px 340px at 92% 0%,rgba(255,77,109,.5),transparent 62%),
+  radial-gradient(560px 360px at 0% 110%,rgba(0,179,155,.42),transparent 62%),
+  linear-gradient(140deg,#191b30,#2a1e52 60%,#191b30);
+  box-shadow:0 36px 80px rgba(28,32,74,.28)}
+.hire .kicker{color:#ffb3c2}
+.hire .step-n{background:var(--grad)}
+.hire .btn-primary{background:#fff;color:var(--dark);box-shadow:none}
+.hire .btn-primary:hover{background:#fff;transform:translateY(-2px)}
+footer{border-top:0}
+.toast{background:linear-gradient(92deg,#23264a,#3b2d6e);border-radius:999px}
+/* scroll reveals */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .85s ease,transform .85s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .phone,.float-card,.orb,.ring{transform:none!important}
+}
+@media (max-width:760px){
+  .topbar-in{gap:8px 12px}
+  .topbar .sample-pill{display:none}
+  .topnav{order:3;width:100%;margin-left:0}
+  .topnav a{padding:8px 10px;font-size:.88rem}
+  .topnav a:nth-child(1),.topnav a:nth-child(3){display:none}
+  .lang-toggle{margin-left:auto}
+  .o1{width:220px;height:220px}.o3{width:200px;height:200px}
+  .ring{display:none}
+}
+
+/* ===== dark background · cyan → purple only · coding accents ===== */
+:root{
+  --bg:#0a0b14; --surface:#15172a; --surface2:#1c1f36; --ink:#f2f3fa; --muted:#a9adc6;
+  --line:rgba(167,139,250,.18);
+  --coral:#a78bfa; --coral-soft:rgba(124,92,255,.16);
+  --teal:#22d3ee; --teal-soft:rgba(34,211,238,.13);
+  --amber:#67e8f9; --amber-soft:rgba(34,211,238,.12);
+  --violet:#a78bfa; --violet-soft:rgba(124,92,255,.16);
+  --blue:#38bdf8; --blue-soft:rgba(56,189,248,.14);
+  --dark:#0d0e1c; --dark2:#23264a;
+  --grad:linear-gradient(92deg,#22d3ee,#818cf8 52%,#a78bfa);
+  --grad-deep:linear-gradient(92deg,#0e7490,#4f46e5 55%,#7c3aed);
+  --shadow:0 24px 60px rgba(0,0,0,.5);
+}
+::selection{background:rgba(124,92,255,.45);color:#fff}
+body{background:
+  radial-gradient(900px 540px at 88% -6%,rgba(124,92,255,.28),transparent 60%),
+  radial-gradient(820px 520px at -8% 12%,rgba(34,211,238,.18),transparent 60%),
+  radial-gradient(760px 560px at 105% 62%,rgba(79,70,229,.20),transparent 60%),
+  var(--bg)}
+.orb{opacity:.42;filter:blur(10px)}
+.o1{background:radial-gradient(circle at 32% 32%,#c4b5fd,#7c5cff 62%,transparent 72%)}
+.o2{background:radial-gradient(circle at 32% 32%,#a5f3fc,#06b6d4 62%,transparent 72%)}
+.o3{background:radial-gradient(circle at 32% 32%,#a5b4fc,#6366f1 62%,transparent 72%)}
+.ring{border-color:rgba(167,139,250,.4)}
+.r2{border-color:rgba(34,211,238,.45)}
+
+/* coding accents */
+.kicker{color:var(--teal);text-transform:lowercase;letter-spacing:.02em;font-size:.86rem}
+.kicker::before{content:"//";width:auto;height:auto;background:none;color:var(--violet);font-weight:700}
+.crumbs::before{content:"~/";color:var(--teal);font-weight:600}
+.crumbs b{color:var(--violet)}
+.logo-mark{background:var(--grad-deep);font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.92rem;
+  letter-spacing:-.04em;box-shadow:0 10px 24px rgba(99,102,241,.45);
+  width:auto;min-width:42px;height:34px;padding:0 9px;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.logo-mark .cursor{opacity:1}
+.term-line{font-family:"IBM Plex Mono",monospace;font-size:.84rem;color:var(--muted);margin:0 0 26px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;
+  padding:11px 15px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.term-prompt{color:var(--teal);font-weight:700}
+.term-ok{color:var(--violet)}
+.piece span{font-family:"IBM Plex Mono",monospace;font-size:.76rem}
+.outcome .num{font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:600}
+footer{font-family:"IBM Plex Mono",monospace;font-size:.82rem}
+
+/* chrome + glass */
+.topbar{background:rgba(10,11,20,.72);border-bottom:1px solid var(--line)}
+.topnav a:hover{background:rgba(255,255,255,.07);color:var(--ink);box-shadow:none}
+.topnav a.nav-cta{background:var(--grad-deep);color:#fff}
+.topnav a.nav-cta:hover{background:var(--grad-deep);color:#fff;box-shadow:0 10px 24px rgba(99,102,241,.45)}
+.sample-pill{background:rgba(34,211,238,.10);border-color:rgba(34,211,238,.35);color:#67e8f9}
+.lang-toggle{background:rgba(255,255,255,.05);border-color:var(--line);box-shadow:none}
+.lang-toggle button[aria-pressed="true"]{background:var(--grad-deep);box-shadow:0 6px 16px rgba(99,102,241,.45)}
+.btn-primary{background:var(--grad-deep);box-shadow:0 14px 30px rgba(99,102,241,.42)}
+.btn-primary:hover{background:var(--grad-deep);box-shadow:0 20px 38px rgba(124,92,255,.5)}
+.btn-ghost{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.piece{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink)}
+.piece:hover{box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.piece.active{background:linear-gradient(#1a1d33,#1a1d33) padding-box,var(--grad) border-box}
+.piece.active span{color:var(--teal)}
+.float-card{background:rgba(21,23,42,.78);border-color:rgba(167,139,250,.28);
+  box-shadow:0 22px 44px rgba(0,0,0,.5)}
+.phone{box-shadow:0 40px 80px rgba(0,0,0,.6),0 18px 40px rgba(124,92,255,.35)}
+.avatar{background:conic-gradient(from 210deg,#22d3ee,#818cf8,#a78bfa,#22d3ee)}
+.ig-media{background:linear-gradient(150deg,#10142e 0%,#312e81 52%,#0891b2 135%)}
+.outcome,.client-card,.card,.item,.preview,.arch-step{
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+  border-color:var(--line)}
+.outcome:hover,.client-card:hover,.arch-step:hover{box-shadow:0 24px 48px rgba(0,0,0,.45)}
+.client-card li::before{background:var(--grad)}
+
+/* console */
+.console{background:linear-gradient(#12142a,#12142a) padding-box,
+  linear-gradient(140deg,rgba(34,211,238,.6),rgba(129,140,248,.6),rgba(167,139,250,.6)) border-box;
+  box-shadow:0 36px 80px rgba(0,0,0,.55)}
+.side{background:linear-gradient(175deg,#12142a,#2a1e52 58%,#0b2b3a);color:#c3c7e2}
+.side .workspace{border-bottom-color:rgba(167,139,250,.22)}
+.side .workspace small,.side-foot{color:#9aa0c2}
+.side-foot{border-top-color:rgba(167,139,250,.22)}
+.ws-badge{background:var(--grad-deep)}
+.side button:hover{background:rgba(255,255,255,.07)}
+.side button[aria-selected="true"]{background:var(--grad-deep);box-shadow:0 12px 26px rgba(99,102,241,.45)}
+.side .count{background:rgba(255,255,255,.12);color:#d6d9f2}
+.kpi:nth-child(1){background:linear-gradient(140deg,rgba(124,92,255,.22),rgba(34,211,238,.10))}
+.kpi:nth-child(2){background:linear-gradient(140deg,rgba(34,211,238,.18),rgba(99,102,241,.14))}
+.kpi:nth-child(3){background:linear-gradient(140deg,rgba(99,102,241,.22),rgba(167,139,250,.12))}
+.kpi:nth-child(4){background:linear-gradient(140deg,rgba(56,189,248,.16),rgba(124,92,255,.18))}
+.up{color:var(--teal)} .down{color:var(--violet)}
+.flow{background:linear-gradient(135deg,rgba(124,92,255,.16),rgba(99,102,241,.10) 55%,rgba(34,211,238,.12))}
+.flow-arrow{color:var(--teal)}
+.flow-source,.platform{background:rgba(10,11,20,.45);border-color:var(--line)}
+.platform:hover{box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.pi-ig{background:linear-gradient(140deg,#0891b2,#7c3aed)} .pi-tt{background:#23264a}
+.pi-x{background:#05060c} .pi-in{background:#0284c7} .pi-yt{background:#7c3aed} .pi-th{background:#312e81}
+.day{background:rgba(255,255,255,.035)}
+.day.today{outline-color:var(--teal)}
+.slot{background:rgba(10,11,20,.5);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.empty{border-color:rgba(167,139,250,.3)}
+textarea,.field input{background:rgba(0,0,0,.28);border-color:var(--line);color:var(--ink)}
+textarea::placeholder{color:#7d82a3}
+textarea:focus,input:focus{outline-color:var(--teal)}
+.toggle{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--ink)}
+.toggle[aria-pressed="true"]{background:linear-gradient(#1a1d33,#1a1d33) padding-box,var(--grad) border-box}
+.preview .media-strip{background:linear-gradient(140deg,#10142e,#312e81 55%,#0891b2 140%)}
+.mini{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink)}
+.mini:hover{border-color:var(--teal)}
+.mini.solid{background:var(--grad-deep);box-shadow:0 10px 22px rgba(99,102,241,.4)}
+.filters button{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--ink)}
+.filters button[aria-pressed="true"]{background:var(--grad-deep);color:#fff}
+.st-draft{background:rgba(255,255,255,.08);color:var(--muted)}
+.reply-box{background:rgba(255,255,255,.035);border-color:var(--line)}
+.sent-reply{background:rgba(34,211,238,.12)}
+.sent-reply b{color:var(--teal)}
+.bar{background:linear-gradient(180deg,#22d3ee,#7c5cff)}
+.bar.alt{background:linear-gradient(180deg,#a78bfa,#0891b2)}
+.track{background:rgba(255,255,255,.08)}
+
+/* api / code panel */
+.api-panel{display:grid;grid-template-columns:.9fr 1.1fr;gap:30px;align-items:center;margin-bottom:26px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+  border:1px solid var(--line);border-radius:22px;padding:30px}
+.api-copy h3{margin:0 0 8px;font-size:1.35rem;letter-spacing:-.02em;font-family:"Sora",system-ui,sans-serif}
+.api-copy>p{margin:0 0 18px;color:var(--muted);font-size:.95rem}
+.endpoint-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.endpoint-list li{display:flex;align-items:center;gap:11px;font-family:"IBM Plex Mono",monospace;font-size:.86rem}
+.endpoint-list code{color:var(--ink)}
+.method{font-size:.66rem;font-weight:700;letter-spacing:.07em;padding:3px 8px;border-radius:6px;min-width:46px;text-align:center}
+.m-post{background:rgba(124,92,255,.2);color:#c4b5fd}
+.m-get{background:rgba(34,211,238,.16);color:#67e8f9}
+.code-window{background:rgba(5,6,14,.72);border:1px solid rgba(167,139,250,.3);border-radius:16px;overflow:hidden;
+  box-shadow:0 26px 54px rgba(0,0,0,.5)}
+.code-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(167,139,250,.2)}
+.code-dots{display:inline-flex;gap:7px}
+.code-dots i{width:11px;height:11px;border-radius:50%;background:#22d3ee}
+.code-dots i:nth-child(2){background:#818cf8}
+.code-dots i:nth-child(3){background:#a78bfa}
+.code-file{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--muted)}
+.code-head .sample-pill{margin-left:auto}
+.code-body{margin:0;padding:18px 20px;font-family:"IBM Plex Mono",monospace;font-size:.86rem;line-height:1.65;
+  color:#d6d9f2;white-space:pre-wrap;overflow-wrap:anywhere}
+.tok-kw{color:#a78bfa} .tok-str{color:#67e8f9} .tok-fn{color:#818cf8} .tok-com{color:#7d82a3}
+
+/* roles / hire / toast */
+.role{background:linear-gradient(160deg,#1a1d3a,#2a1e52);border:1px solid var(--line);color:#c3c7e2}
+.role:nth-child(2){background:linear-gradient(160deg,#0b2b3a,#171a33)}
+.role:nth-child(3){background:linear-gradient(160deg,#241a4d,#12142a)}
+.hire{background:
+  radial-gradient(620px 340px at 92% 0%,rgba(124,92,255,.5),transparent 62%),
+  radial-gradient(560px 360px at 0% 110%,rgba(34,211,238,.34),transparent 62%),
+  linear-gradient(140deg,#12142a,#2a1e52 60%,#0b2b3a);
+  border:1px solid var(--line);box-shadow:0 36px 80px rgba(0,0,0,.55);color:#c3c7e2}
+.hire .kicker{color:#67e8f9}
+.hire .step-n{background:var(--grad-deep)}
+.hire .btn-primary{background:#fff;color:#171a33;box-shadow:none}
+.hire .btn-primary:hover{background:#e0e7ff}
+.hire .btn-ghost{background:rgba(255,255,255,.06);border-color:rgba(167,139,250,.4);color:#fff}
+.hire .btn-ghost:hover{border-color:var(--teal);color:#67e8f9}
+.toast{background:linear-gradient(92deg,#1e2148,#312e81);border:1px solid rgba(167,139,250,.4)}
+@media (prefers-reduced-motion:reduce){.logo-mark .cursor{animation:none}}
+@media (max-width:960px){.api-panel{grid-template-columns:1fr;padding:24px 20px}}
+@media (max-width:560px){.code-body{font-size:.78rem;padding:15px 16px}.term-line{font-size:.76rem}}
+
+</style>
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true">
+  <span class="orb o1" data-parallax="0.10"></span>
+  <span class="orb o2" data-parallax="-0.07"></span>
+  <span class="orb o3" data-parallax="0.14"></span>
+  <span class="ring r1" data-parallax="-0.05"></span>
+  <span class="ring r2" data-parallax="0.08"></span>
+</div>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true">&gt;<span class="cursor">_</span></span>Relay</a>
+    <span class="sample-pill">SAMPLE DATA</span>
+    <nav class="topnav" aria-label="Page sections">
+      <a href="/">Home</a>
+      <a href="https://emroy.github.io/portfolio/">Portfolio</a>
+      <a href="#console">Console</a>
+      <a href="#distribution">Distribution</a>
+      <a href="#clients">How it works</a>
+      <a class="nav-cta" href="#hire">Hire me</a>
+    </nav>
+    <div class="lang-toggle" role="group" aria-label="Language / Idioma">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <span aria-hidden="true">/</span>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <div class="wrap hero">
+    <p class="crumbs"><span>Portfolio</span><span aria-hidden="true">→</span><b>Social Media Management</b></p>
+    <div class="hero-grid">
+      <div>
+        <h1>Your social media, <span class="hl">handled end to end.</span></h1>
+        <p class="lede">I plan, write, design and schedule your content across Instagram, TikTok, LinkedIn, X and YouTube — then manage the comments and report back on what worked. You approve everything before it posts, and you never have to open six apps again. Below is Relay, the working console behind the service.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#hire">Hire me for social media</a>
+          <a class="btn btn-ghost" href="#console">Try the live demo ↓</a>
+        </div>
+        <p class="term-line" aria-hidden="true"><span class="term-prompt">$</span> relay publish --to instagram,tiktok,linkedin <span class="term-ok">→ awaiting_approval</span></p>
+        <div class="portfolio-row">
+          <p>How it joins the portfolio — the fourth admin interface, with its own tab:</p>
+          <div class="pieces">
+            <span class="piece"><span class="dot" style="background:#2b2f45"></span>Forge <span>infrastructure</span></span>
+            <span class="piece"><span class="dot" style="background:#38bdf8"></span>Atelier <span>commerce</span></span>
+            <span class="piece"><span class="dot" style="background:#7c5cff"></span>Pulse <span>analytics</span></span>
+            <span class="piece active"><span class="dot" style="background:#22d3ee"></span>Relay <span>social media</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage" aria-label="Sample Instagram post mockup">
+        <div class="float-card float-a" data-parallax="-0.045" data-depth="14">
+          <span class="tag tag-teal"><span class="dot"></span>Scheduled</span>
+          <b style="margin-top:7px">TikTok cut of the same shoot</b>
+          <span>Today · 18:30 · auto-captioned</span>
+        </div>
+        <div class="phone" data-parallax="0.03" data-depth="6">
+          <div class="phone-screen">
+            <div class="notch" aria-hidden="true"></div>
+            <div class="ig-head">
+              <span class="avatar"><i>N</i></span>
+              <span><b>northwind.studio</b><small>Original audio · Sample post</small></span>
+              <span class="dots" aria-hidden="true">•••</span>
+            </div>
+            <div class="ig-media">
+              <svg viewBox="0 0 300 306" preserveAspectRatio="none" aria-hidden="true">
+                <circle cx="238" cy="58" r="86" fill="#7c5cff" opacity=".55"/>
+                <circle cx="238" cy="58" r="52" fill="#22d3ee" opacity=".55"/>
+                <path d="M0 226 Q80 176 150 214 T300 196 V306 H0 Z" fill="#0e141c" opacity=".55"/>
+                <path d="M0 252 Q90 208 170 240 T300 230 V306 H0 Z" fill="#0e141c" opacity=".7"/>
+                <rect x="26" y="34" width="54" height="8" rx="4" fill="#fff" opacity=".75"/>
+                <rect x="26" y="52" width="34" height="8" rx="4" fill="#fff" opacity=".45"/>
+              </svg>
+              <div class="media-copy">
+                <small>NORTHWIND STUDIO — REBRAND DIARY 04</small>
+                <b>A bakery, rebranded in five days.</b>
+              </div>
+            </div>
+            <div class="ig-actions" aria-hidden="true"><span>♥</span><span>◯</span><span>➤</span><span class="save">▭</span></div>
+            <div class="ig-body">
+              <p><b>1,284 likes</b></p>
+              <p><b>northwind.studio</b> Day four: the new signage goes up. Full story in the carousel →</p>
+              <p class="muted">View all 96 comments · Sample data</p>
+            </div>
+          </div>
+        </div>
+        <div class="float-card float-b" data-parallax="-0.06" data-depth="20">
+          <span class="tag tag-coral"><span class="dot"></span>Needs reply</span>
+          <b style="margin-top:7px">“Do you take on cafés too?”</b>
+          <span>Instagram comment · 12 min ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= OUTCOMES ================= -->
+  <section class="block" style="padding-top:6px;padding-bottom:8px">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">What you get</p>
+        <h2>Consistent posting, without it eating your week</h2>
+      </div>
+      <div class="outcomes">
+        <div class="outcome"><span class="num">01 · plan.md</span><b>A week planned in advance</b><p>Your content calendar is filled before Monday starts — no scrambling for something to post.</p></div>
+        <div class="outcome"><span class="num">02 · approve.md</span><b>Nothing posts without you</b><p>Every post waits in an approval queue until you sign it off from your phone.</p></div>
+        <div class="outcome"><span class="num">03 · inbox.md</span><b>Every comment answered</b><p>Comments, mentions and DMs from all platforms land in one inbox and get handled daily.</p></div>
+        <div class="outcome"><span class="num">04 · report.md</span><b>Proof, monthly</b><p>A plain-language report: what reached people, what converted, what we change next.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONSOLE ================= -->
+  <section class="block" id="console" style="padding-top:14px">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Live demo · Relay console</p>
+        <h2>This is the backend you'd get</h2>
+        <p>Relay is the workspace your accounts would live in. Try it with a sample client, Northwind Studio: switch views, write a post and watch it reformat per platform, approve the queue, answer the inbox. Every name and number is sample data.</p>
+      </div>
+
+      <div class="console">
+        <nav class="side" role="tablist" aria-label="Relay console views">
+          <div class="workspace">
+            <span class="ws-badge" aria-hidden="true">N</span>
+            <span><b>Northwind Studio</b><small>Sample client workspace</small></span>
+          </div>
+          <button role="tab" aria-selected="true" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
+          <button role="tab" aria-selected="false" data-view="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+          <button role="tab" aria-selected="false" data-view="composer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Composer</button>
+          <button role="tab" aria-selected="false" data-view="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Queue<span class="count" id="queueCount">3</span></button>
+          <button role="tab" aria-selected="false" data-view="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>Inbox<span class="count" id="inboxCount">3</span></button>
+          <button role="tab" aria-selected="false" data-view="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Analytics</button>
+          <div class="side-foot"><b>6 accounts linked</b>Instagram · TikTok · X · LinkedIn · YouTube · Threads</div>
+        </nav>
+
+        <div>
+          <!-- OVERVIEW -->
+          <div class="panel" id="panel-overview" role="tabpanel">
+            <div class="panel-head">
+              <div><h3>Good evening, Northwind</h3><p>Friday 11 December · 4 posts going out this weekend</p></div>
+              <span class="spacer sample-pill">SAMPLE DATA</span>
+            </div>
+            <div class="kpis">
+              <div class="kpi"><small>Reach · 7 days</small><b>148.2k</b><span class="up">▲ 18% vs last week</span></div>
+              <div class="kpi"><small>Engagement</small><b>9,431</b><span class="up">▲ 11% vs last week</span></div>
+              <div class="kpi"><small>New followers</small><b>+612</b><span class="up">▲ 6% vs last week</span></div>
+              <div class="kpi"><small>Awaiting approval</small><b id="kpiQueue">3</b><span style="color:var(--amber)">2 due today</span></div>
+            </div>
+
+            <div class="flow" id="distribution">
+              <h4>How one post gets distributed</h4>
+              <p>Write it once in the composer. Relay reformats it per platform — crop, caption length, hashtags, first comment — and schedules each version at that platform's best time.</p>
+              <div class="flow-grid">
+                <div class="flow-source">
+                  <span class="tag tag-coral"><span class="dot"></span>Composer</span>
+                  <b style="margin-top:9px">“A bakery, rebranded in five days.”</b>
+                  <p>1 caption · 1 carousel · 1 vertical cut · approved by client</p>
+                </div>
+                <div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h16M14 6l6 6-6 6"/></svg></div>
+                <div class="platforms">
+                  <div class="platform"><span class="picon pi-ig">IG</span><span><b>Instagram</b><span>Carousel · today 17:45</span></span></div>
+                  <div class="platform"><span class="picon pi-tt">TT</span><span><b>TikTok</b><span>Vertical cut · today 18:30</span></span></div>
+                  <div class="platform"><span class="picon pi-in">in</span><span><b>LinkedIn</b><span>Case-study post · Mon 08:15</span></span></div>
+                  <div class="platform"><span class="picon pi-x">X</span><span><b>X</b><span>4-post thread · today 19:05</span></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="card">
+                <h4>Next out the door</h4>
+                <p class="sub">Scheduled posts, soonest first.</p>
+                <div class="post-row"><span class="when">TODAY 17:45</span><div><b>Bakery rebrand — carousel</b><p>Instagram · approved by Marta (client)</p></div><span class="tag tag-teal"><span class="dot"></span>Ready</span></div>
+                <div class="post-row"><span class="when">TODAY 18:30</span><div><b>Signage going up — 22s cut</b><p>TikTok · captions burned in</p></div><span class="tag tag-teal"><span class="dot"></span>Ready</span></div>
+                <div class="post-row"><span class="when">SAT 10:00</span><div><b>Studio playlist, vol. 12</b><p>Threads + Instagram story</p></div><span class="tag tag-amber"><span class="dot"></span>Review</span></div>
+                <div class="post-row"><span class="when">MON 08:15</span><div><b>What a five-day rebrand costs</b><p>LinkedIn · long-form</p></div><span class="tag tag-violet"><span class="dot"></span>Draft</span></div>
+              </div>
+              <div class="card">
+                <h4>Needs a human</h4>
+                <p class="sub">The inbox, triaged.</p>
+                <div class="post-row"><div><b>“Do you take on cafés too?”</b><p>Instagram comment · potential lead</p></div><span class="tag tag-coral"><span class="dot"></span>Lead</span></div>
+                <div class="post-row"><div><b>Mention from @barrio.eats</b><p>Tagged in a story · 40 min ago</p></div><span class="tag tag-blue"><span class="dot"></span>Mention</span></div>
+                <div class="post-row"><div><b>Spam link in comments</b><p>Auto-held by moderation rules</p></div><span class="tag tag-amber"><span class="dot"></span>Held</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CALENDAR -->
+          <div class="panel" id="panel-calendar" role="tabpanel" hidden>
+            <div class="panel-head">
+              <div><h3>Content calendar</h3><p>Week of 14 December · sample schedule</p></div>
+              <span class="spacer sample-pill">SAMPLE DATA</span>
+            </div>
+            <div class="cal">
+              <div class="day"><h5>MON <b>14</b></h5>
+                <div class="slot blue"><span>08:15 · LINKEDIN</span><b>What a five-day rebrand costs</b></div>
+                <div class="slot coral"><span>17:45 · INSTAGRAM</span><b>Process reel: type choices</b></div></div>
+              <div class="day"><h5>TUE <b>15</b></h5>
+                <div class="slot teal"><span>12:30 · TIKTOK</span><b>Logo redraw, 30 seconds</b></div>
+                <div class="slot violet"><span>19:05 · X</span><b>Thread: pricing a rebrand</b></div></div>
+              <div class="day"><h5>WED <b>16</b></h5>
+                <div class="slot coral"><span>09:00 · INSTAGRAM</span><b>Before / after carousel</b></div>
+                <div class="empty">Open slot — story poll?</div></div>
+              <div class="day"><h5>THU <b>17</b></h5>
+                <div class="slot amber"><span>18:00 · YOUTUBE</span><b>Studio tour, full cut</b></div>
+                <div class="slot teal"><span>18:30 · TIKTOK</span><b>Studio tour, vertical cut</b></div></div>
+              <div class="day today"><h5>FRI <b>18</b></h5>
+                <div class="slot coral"><span>17:45 · INSTAGRAM</span><b>Bakery rebrand — carousel</b></div>
+                <div class="slot violet"><span>19:05 · X</span><b>Rebrand thread, part 2</b></div></div>
+              <div class="day"><h5>SAT <b>19</b></h5>
+                <div class="slot coral"><span>10:00 · THREADS</span><b>Studio playlist, vol. 12</b></div></div>
+              <div class="day"><h5>SUN <b>20</b></h5>
+                <div class="empty">Rest day — nothing scheduled</div></div>
+            </div>
+            <div class="legend">
+              <span class="tag tag-coral"><span class="dot"></span>Instagram / Threads</span>
+              <span class="tag tag-teal"><span class="dot"></span>TikTok</span>
+              <span class="tag tag-blue"><span class="dot"></span>LinkedIn</span>
+              <span class="tag tag-violet"><span class="dot"></span>X</span>
+              <span class="tag tag-amber"><span class="dot"></span>YouTube</span>
+            </div>
+          </div>
+
+          <!-- COMPOSER -->
+          <div class="panel" id="panel-composer" role="tabpanel" hidden>
+            <div class="panel-head">
+              <div><h3>Composer</h3><p>Write once — preview exactly how each platform will show it.</p></div>
+              <span class="spacer sample-pill">SAMPLE DATA</span>
+            </div>
+            <div class="composer-grid">
+              <div>
+                <label class="f-label" for="postText">Post copy</label>
+                <textarea id="postText">Day four of the bakery rebrand: the new signage goes up. Five days, one small team, zero stock photos. Full story in the carousel →</textarea>
+                <div class="char-row"><span id="charNote">Fits every selected platform</span><span class="mono" id="charCount">0 / 280</span></div>
+                <span class="f-label" id="platformLabel">Publish to</span>
+                <div class="toggles" role="group" aria-labelledby="platformLabel">
+                  <button class="toggle" data-platform="ig" aria-pressed="true"><span class="picon pi-ig">IG</span>Instagram</button>
+                  <button class="toggle" data-platform="x" aria-pressed="true"><span class="picon pi-x">X</span>X</button>
+                  <button class="toggle" data-platform="in" aria-pressed="true"><span class="picon pi-in">in</span>LinkedIn</button>
+                  <button class="toggle" data-platform="tt" aria-pressed="false"><span class="picon pi-tt">TT</span>TikTok</button>
+                </div>
+                <div class="schedule-row">
+                  <div class="field">
+                    <label class="f-label" for="whenInput">Schedule for</label>
+                    <input type="datetime-local" id="whenInput" value="2026-12-14T17:45">
+                  </div>
+                  <button class="btn btn-primary" id="addQueue" type="button">Add to approval queue</button>
+                </div>
+              </div>
+              <div class="preview-stack" aria-live="polite">
+                <article class="preview" id="prev-ig">
+                  <div class="preview-head"><span class="avatar"><i>N</i></span><span><b>northwind.studio</b><small>Instagram · feed post</small></span></div>
+                  <p data-preview-text></p>
+                  <div class="media-strip"><span>A bakery, rebranded in five days.</span></div>
+                  <div class="meta"><span>♥ Like</span><span>◯ Comment</span><span>➤ Share</span></div>
+                </article>
+                <article class="preview" id="prev-x">
+                  <div class="preview-head"><span class="picon pi-x" style="width:34px;height:34px;border-radius:50%">N</span><span><b>Northwind Studio</b><small>@northwindstudio · X</small></span></div>
+                  <p data-preview-text></p>
+                  <div class="meta"><span>↩ Reply</span><span>⇄ Repost</span><span>♥ Like</span><span>▥ 12.4k views</span></div>
+                </article>
+                <article class="preview" id="prev-in">
+                  <div class="preview-head"><span class="picon pi-in" style="width:34px;height:34px">N</span><span><b>Northwind Studio</b><small>Design studio · LinkedIn</small></span></div>
+                  <p data-preview-text></p>
+                  <div class="meta"><span>♥ Like</span><span>◯ Comment</span><span>↗ Repost</span></div>
+                </article>
+                <article class="preview" id="prev-tt" hidden>
+                  <div class="preview-head"><span class="picon pi-tt" style="width:34px;height:34px;border-radius:50%">N</span><span><b>@northwind.studio</b><small>TikTok · caption</small></span></div>
+                  <p data-preview-text></p>
+                  <div class="meta"><span>♪ original sound</span><span>#rebrand #designstudio</span></div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUEUE -->
+          <div class="panel" id="panel-queue" role="tabpanel" hidden>
+            <div class="panel-head">
+              <div><h3>Approval queue</h3><p>Nothing publishes until the client signs it off.</p></div>
+              <span class="spacer sample-pill">SAMPLE DATA</span>
+            </div>
+            <div class="list" id="queueList">
+              <div class="item" data-queue-item>
+                <span class="picon pi-ig">IG</span>
+                <div class="body"><b>Studio playlist, vol. 12</b>
+                  <p>Threads + Instagram story · the songs behind this week's work.</p>
+                  <div class="meta"><span class="status st-wait" data-status>Awaiting approval</span><span data-when>Sat 19 Dec · 10:00</span></div></div>
+                <div class="actions"><button class="mini solid" data-approve type="button">Approve</button><button class="mini" data-reschedule type="button">Reschedule +1 day</button></div>
+              </div>
+              <div class="item" data-queue-item>
+                <span class="picon pi-in">in</span>
+                <div class="body"><b>What a five-day rebrand costs</b>
+                  <p>LinkedIn long-form · budget breakdown, no vague “it depends”.</p>
+                  <div class="meta"><span class="status st-wait" data-status>Awaiting approval</span><span data-when>Mon 14 Dec · 08:15</span></div></div>
+                <div class="actions"><button class="mini solid" data-approve type="button">Approve</button><button class="mini" data-reschedule type="button">Reschedule +1 day</button></div>
+              </div>
+              <div class="item" data-queue-item>
+                <span class="picon pi-yt">YT</span>
+                <div class="body"><b>Studio tour — full cut</b>
+                  <p>YouTube · 6 min · thumbnail option B attached.</p>
+                  <div class="meta"><span class="status st-draft" data-status>Draft</span><span data-when>Thu 17 Dec · 18:00</span></div></div>
+                <div class="actions"><button class="mini solid" data-approve type="button">Approve</button><button class="mini" data-reschedule type="button">Reschedule +1 day</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- INBOX -->
+          <div class="panel" id="panel-inbox" role="tabpanel" hidden>
+            <div class="panel-head">
+              <div><h3>Engagement inbox</h3><p>Comments, mentions and DMs from every linked account, in one list.</p></div>
+              <span class="spacer sample-pill">SAMPLE DATA</span>
+            </div>
+            <div class="filters" role="group" aria-label="Filter inbox" style="margin-bottom:16px">
+              <button type="button" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-filter="open" aria-pressed="false">Needs reply</button>
+              <button type="button" data-filter="done" aria-pressed="false">Resolved</button>
+            </div>
+            <div class="list" id="inboxList">
+              <div class="item" data-inbox-item data-state="open">
+                <span class="picon pi-ig">IG</span>
+                <div class="body"><b>@cafe.luna — “Do you take on cafés too?”</b>
+                  <p>Instagram comment on the bakery carousel · 12 min ago · flagged as a lead</p>
+                  <div class="meta"><span class="status st-wait" data-status>Needs reply</span></div>
+                  <div data-reply-slot></div></div>
+                <div class="actions"><button class="mini" data-reply type="button">Reply</button><button class="mini" data-resolve type="button">Resolve</button></div>
+              </div>
+              <div class="item" data-inbox-item data-state="open">
+                <span class="picon pi-in">in</span>
+                <div class="body"><b>Marta Vidal — “Love the budget breakdown.”</b>
+                  <p>LinkedIn comment · 1 h ago · client contact</p>
+                  <div class="meta"><span class="status st-wait" data-status>Needs reply</span></div>
+                  <div data-reply-slot></div></div>
+                <div class="actions"><button class="mini" data-reply type="button">Reply</button><button class="mini" data-resolve type="button">Resolve</button></div>
+              </div>
+              <div class="item" data-inbox-item data-state="open">
+                <span class="picon pi-tt">TT</span>
+                <div class="body"><b>@type.nerd — “What font is the signage?”</b>
+                  <p>TikTok comment · 2 h ago</p>
+                  <div class="meta"><span class="status st-wait" data-status>Needs reply</span></div>
+                  <div data-reply-slot></div></div>
+                <div class="actions"><button class="mini" data-reply type="button">Reply</button><button class="mini" data-resolve type="button">Resolve</button></div>
+              </div>
+              <div class="item" data-inbox-item data-state="done">
+                <span class="picon pi-x">X</span>
+                <div class="body"><b>@barrio.eats — “Collab on the spring menu?”</b>
+                  <p>X mention · yesterday · replied and moved to email</p>
+                  <div class="meta"><span class="status st-done" data-status>Resolved</span></div>
+                  <div data-reply-slot></div></div>
+                <div class="actions"><button class="mini" data-reply type="button">Reply</button><button class="mini" data-resolve type="button" disabled>Resolved</button></div>
+              </div>
+            </div>
+            <div class="reply-box" id="replyBox" hidden>
+              <label class="f-label" for="replyText" id="replyLabel">Reply</label>
+              <textarea id="replyText" placeholder="Write a reply in Northwind's voice…"></textarea>
+              <div class="row">
+                <button class="btn btn-primary" id="sendReply" type="button">Post reply (sample)</button>
+                <button class="mini" id="cancelReply" type="button">Cancel</button>
+                <span class="hint">Sample only — nothing is sent anywhere.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ANALYTICS -->
+          <div class="panel" id="panel-analytics" role="tabpanel" hidden>
+            <div class="panel-head">
+              <div><h3>Analytics</h3><p>What the week's posting actually did.</p></div>
+              <div class="spacer filters" role="group" aria-label="Analytics range">
+                <button type="button" data-range="7" aria-pressed="true">7 days</button>
+                <button type="button" data-range="30" aria-pressed="false">30 days</button>
+              </div>
+            </div>
+            <div class="kpis">
+              <div class="kpi"><small>Reach</small><b data-kpi="reach">148.2k</b><span class="up" data-kpi-delta="reach">▲ 18%</span></div>
+              <div class="kpi"><small>Engagement rate</small><b data-kpi="rate">6.4%</b><span class="up" data-kpi-delta="rate">▲ 0.8 pts</span></div>
+              <div class="kpi"><small>Profile visits</small><b data-kpi="visits">11,208</b><span class="up" data-kpi-delta="visits">▲ 24%</span></div>
+              <div class="kpi"><small>Link clicks</small><b data-kpi="clicks">1,936</b><span class="down" data-kpi-delta="clicks">▼ 3%</span></div>
+            </div>
+            <div class="two-col">
+              <div class="card">
+                <h4>Engagement by day</h4>
+                <p class="sub" id="barsSub">Sample data · last 7 days</p>
+                <div class="bars" id="bars" role="img" aria-label="Bar chart of sample daily engagement, peaking on Friday"></div>
+              </div>
+              <div class="card">
+                <h4>Where reach comes from</h4>
+                <p class="sub">Share by platform, same period.</p>
+                <div class="share-row"><span>Instagram</span><div class="track"><div class="fill" style="width:46%;background:var(--coral)"></div></div><output>46%</output></div>
+                <div class="share-row"><span>TikTok</span><div class="track"><div class="fill" style="width:27%;background:#818cf8"></div></div><output>27%</output></div>
+                <div class="share-row"><span>LinkedIn</span><div class="track"><div class="fill" style="width:14%;background:var(--blue)"></div></div><output>14%</output></div>
+                <div class="share-row"><span>X</span><div class="track"><div class="fill" style="width:8%;background:var(--violet)"></div></div><output>8%</output></div>
+                <div class="share-row"><span>YouTube</span><div class="track"><div class="fill" style="width:5%;background:var(--amber)"></div></div><output>5%</output></div>
+                <p class="sub" style="margin-top:14px;margin-bottom:0">Best performer: the bakery carousel — 38.1k reach, 212 saves, 14 profile taps that turned into enquiries.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOR CLIENTS / BACKEND ================= -->
+  <section class="block" id="clients" style="padding-top:10px">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">How it works for you</p>
+        <h2>From your accounts to your audience</h2>
+        <p>Your accounts link once, content flows through your approval, and every comment and result comes back to one place you can check anytime.</p>
+      </div>
+
+      <div class="arch" aria-label="How content flows through Relay">
+        <div class="arch-step"><small>Step 1</small><b>Link accounts</b><p>Client connects each platform once with official sign-in. No passwords shared, access revocable anytime.</p></div>
+        <div class="arch-step"><small>Step 2</small><b>Plan &amp; write</b><p>Calendar and composer turn one idea into per-platform versions.</p></div>
+        <div class="arch-step"><small>Step 3</small><b>Client approves</b><p>Queue sends a preview link; nothing publishes without a sign-off.</p></div>
+        <div class="arch-step"><small>Step 4</small><b>Publish on schedule</b><p>Each version posts at its platform's best time, automatically.</p></div>
+        <div class="arch-step"><small>Step 5</small><b>Engage &amp; report</b><p>Comments land in one inbox; results roll into a monthly report.</p></div>
+      </div>
+
+      <div class="api-panel">
+        <div class="api-copy">
+          <p class="kicker">Under the hood</p>
+          <h3>A real backend behind the service</h3>
+          <p>Every approval, schedule and reply runs through Relay's API — so your accounts, content and results stay in one auditable system, not scattered across apps.</p>
+          <ul class="endpoint-list">
+            <li><span class="method m-post">POST</span><code>/v1/posts</code></li>
+            <li><span class="method m-post">POST</span><code>/v1/posts/:id/approve</code></li>
+            <li><span class="method m-get">GET</span><code>/v1/inbox</code></li>
+            <li><span class="method m-get">GET</span><code>/v1/reports/monthly</code></li>
+          </ul>
+        </div>
+        <div class="code-window" aria-label="Sample Relay API request">
+          <div class="code-head">
+            <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="code-file">relay.api.ts</span>
+            <span class="sample-pill">SAMPLE</span>
+          </div>
+          <pre class="code-body"><code><span class="tok-com">// one post, every platform</span>
+<span class="tok-kw">const</span> post = <span class="tok-kw">await</span> relay.posts.<span class="tok-fn">create</span>({
+  workspace: <span class="tok-str">"northwind-studio"</span>,
+  platforms: [<span class="tok-str">"instagram"</span>, <span class="tok-str">"tiktok"</span>,
+    <span class="tok-str">"linkedin"</span>, <span class="tok-str">"x"</span>],
+  schedule: <span class="tok-str">"best-time"</span>,
+  approval: <span class="tok-str">"client"</span>
+});
+<span class="tok-com">// → 201 · status: "awaiting_approval"</span></code></pre>
+        </div>
+      </div>
+
+      <div class="client-grid">
+        <article class="client-card">
+          <span class="icon" style="background:var(--coral-soft);color:var(--coral)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7-7.1L11.5 5.5"/><path d="M14 10a5 5 0 0 0-7.1 0L4.1 12.8a5 5 0 0 0 7 7.1l1.4-1.4"/></svg></span>
+          <h3>Linked social accounts</h3>
+          <p>One workspace per client, every platform connected through its official API.</p>
+          <div>
+            <div class="account-row"><span class="picon pi-ig">IG</span><span><b>@northwind.studio</b><small>Instagram · 48.2k followers</small></span><span class="status st-ok">Connected</span></div>
+            <div class="account-row"><span class="picon pi-tt">TT</span><span><b>@northwind.studio</b><small>TikTok · 21.7k followers</small></span><span class="status st-ok">Connected</span></div>
+            <div class="account-row"><span class="picon pi-in">in</span><span><b>Northwind Studio</b><small>LinkedIn page · 6.4k followers</small></span><span class="status st-ok">Connected</span></div>
+            <div class="account-row"><span class="picon pi-yt">YT</span><span><b>Northwind Studio</b><small>YouTube · token expires in 9 days</small></span><span class="status st-wait">Reconnect soon</span></div>
+          </div>
+        </article>
+
+        <article class="client-card">
+          <span class="icon" style="background:var(--teal-soft);color:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></span>
+          <h3>Engagement management</h3>
+          <p>Community work without opening six apps.</p>
+          <ul>
+            <li>Unified inbox: comments, mentions and DMs, triaged by urgency</li>
+            <li>Reply templates in the client's voice, with lead flagging</li>
+            <li>Moderation rules hold spam and abuse before anyone sees them</li>
+            <li>Response-time tracking, so nothing sits unanswered overnight</li>
+          </ul>
+        </article>
+
+        <article class="client-card">
+          <span class="icon" style="background:var(--violet-soft);color:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/></svg></span>
+          <h3>Scheduling &amp; approval workflow</h3>
+          <p>The client stays in control without living in the tool.</p>
+          <ul>
+            <li>Weekly calendar the client can view at any time</li>
+            <li>One-tap approve / request changes from an email or phone</li>
+            <li>Best-time scheduling per platform, per audience</li>
+            <li>Full audit trail: who wrote, approved and published what</li>
+          </ul>
+        </article>
+
+        <article class="client-card">
+          <span class="icon" style="background:var(--blue-soft);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+          <h3>Analytics &amp; reporting</h3>
+          <p>Proof the work is working, in language a client understands.</p>
+          <ul>
+            <li>Reach, engagement and follower growth across all platforms</li>
+            <li>Best and worst posts, with the “why” attached</li>
+            <li>Monthly report generated from the same data — no screenshots</li>
+            <li>Enquiry tracking: comments that turned into real leads</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="roles">
+        <div class="role"><span class="tag tag-coral"><span class="dot"></span>Client</span><b>Approver</b><p>Sees the calendar and queue, approves or requests changes, reads the monthly report. Never touches a password.</p></div>
+        <div class="role"><span class="tag tag-teal"><span class="dot"></span>Studio</span><b>Editor</b><p>Plans the calendar, writes and designs posts, schedules distribution across platforms.</p></div>
+        <div class="role"><span class="tag tag-amber"><span class="dot"></span>Studio</span><b>Community manager</b><p>Works the inbox daily — replies, moderation, lead flagging — inside agreed response times.</p></div>
+      </div>
+    </div>
+  </section>
+  <!-- ================= HIRE ================= -->
+  <section class="block" id="hire" style="padding-top:6px">
+    <div class="wrap">
+      <div class="hire">
+        <div>
+          <p class="kicker">Work with me</p>
+          <h2>Want your feeds handled like this?</h2>
+          <p>Tell me about your business and which platforms matter to you. I'll come back with a content plan for your first month and what working together would look like — no obligation.</p>
+          <div class="hero-cta" style="margin-bottom:0">
+            <a class="btn btn-primary" href="https://emroy.github.io/portfolio/">Get in touch via my portfolio</a>
+            <a class="btn btn-ghost" href="#console">Explore the demo again</a>
+          </div>
+        </div>
+        <ol>
+          <li><span class="step-n">1</span><span><b>Intro call.</b> Your goals, your audience, the platforms worth your time.</span></li>
+          <li><span class="step-n">2</span><span><b>Accounts linked, calendar built.</b> Your Relay workspace is set up and your first week is planned.</span></li>
+          <li><span class="step-n">3</span><span><b>You approve, I publish.</b> Content goes out on schedule; comments get answered daily.</span></li>
+          <li><span class="step-n">4</span><span><b>Monthly report.</b> What worked, what didn't, and the plan for next month.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><b>Relay</b> · Social Media Management — portfolio mockup</span>
+    <span class="sample-pill">ALL DATA IS SAMPLE</span>
+    <span style="margin-left:auto">Sits alongside Forge · Atelier · Pulse</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var toast=document.getElementById('toast'), toastTimer;
+  function showToast(msg){
+    toast.textContent=msg; toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){toast.classList.remove('show')},3200);
+  }
+
+  /* ---- console tabs ---- */
+  var tabs=[].slice.call(document.querySelectorAll('[data-view]'));
+  function showView(name){
+    tabs.forEach(function(t){t.setAttribute('aria-selected', t.dataset.view===name ? 'true':'false')});
+    ['overview','calendar','composer','queue','inbox','analytics'].forEach(function(v){
+      document.getElementById('panel-'+v).hidden = v!==name;
+    });
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){showView(t.dataset.view)})});
+
+  /* ---- composer ---- */
+  var postText=document.getElementById('postText'),
+      charCount=document.getElementById('charCount'),
+      charNote=document.getElementById('charNote');
+  function syncComposer(){
+    var text=postText.value;
+    document.querySelectorAll('[data-preview-text]').forEach(function(el){el.textContent=text||(window.RelayI18n?RelayI18n.t('Your post will appear here…'):'Your post will appear here…')});
+    charCount.textContent=text.length+' / 280';
+    var over=text.length>280;
+    charCount.classList.toggle('over',over);
+    charNote.textContent=window.RelayI18n?RelayI18n.t(over?'Over the X limit — Relay would split this into a thread':'Fits every selected platform'):(over?'Over the X limit — Relay would split this into a thread':'Fits every selected platform');
+  }
+  postText.addEventListener('input',syncComposer); syncComposer();
+
+  document.querySelectorAll('.toggle[data-platform]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var on=btn.getAttribute('aria-pressed')!=='true';
+      btn.setAttribute('aria-pressed',on?'true':'false');
+      document.getElementById('prev-'+btn.dataset.platform).hidden=!on;
+    });
+  });
+
+  /* ---- queue ---- */
+  var queueList=document.getElementById('queueList');
+  function refreshQueueCount(){
+    var waiting=queueList.querySelectorAll('[data-status].st-wait,[data-status].st-draft').length;
+    document.getElementById('queueCount').textContent=waiting;
+    document.getElementById('kpiQueue').textContent=waiting;
+  }
+  function wireQueueItem(item){
+    var approve=item.querySelector('[data-approve]'),
+        resched=item.querySelector('[data-reschedule]'),
+        status=item.querySelector('[data-status]'),
+        when=item.querySelector('[data-when]');
+    approve.addEventListener('click',function(){
+      status.textContent=window.RelayI18n?RelayI18n.t('Approved · scheduled'):'Approved · scheduled';
+      status.className='status st-ok';
+      approve.disabled=true; approve.textContent=window.RelayI18n?RelayI18n.t('Approved ✓'):'Approved ✓';
+      refreshQueueCount();
+      showToast(window.RelayI18n?RelayI18n.t('Approved — it will publish on schedule. (Sample)'):'Approved — it will publish on schedule. (Sample)');
+    });
+    resched.addEventListener('click',function(){
+      when.textContent=when.textContent.replace(/(\d{1,2}) (Dec|dic)/,function(m,d,mon){return (parseInt(d,10)+1)+' '+mon});
+      showToast((window.RelayI18n?RelayI18n.t('Moved one day later: '):'Moved one day later: ')+when.textContent+' (Sample)');
+    });
+  }
+  queueList.querySelectorAll('[data-queue-item]').forEach(wireQueueItem);
+  refreshQueueCount();
+
+  document.getElementById('addQueue').addEventListener('click',function(){
+    var names={ig:'Instagram',x:'X',in:'LinkedIn',tt:'TikTok'};
+    var platforms=[].slice.call(document.querySelectorAll('.toggle[aria-pressed="true"]'))
+      .map(function(b){return names[b.dataset.platform]}).join(' · ')||(window.RelayI18n?RelayI18n.t('No platform selected'):'No platform selected');
+    var whenVal=document.getElementById('whenInput').value;
+    var whenText=window.RelayI18n?RelayI18n.t('Unscheduled'):'Unscheduled';
+    if(whenVal){
+      var d=new Date(whenVal);
+      whenText=d.toLocaleDateString(window.RelayI18n&&RelayI18n.lang==='es'?'es-ES':'en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+
+               d.toLocaleTimeString(window.RelayI18n&&RelayI18n.lang==='es'?'es-ES':'en-GB',{hour:'2-digit',minute:'2-digit'});
+    }
+    var item=document.createElement('div');
+    item.className='item'; item.setAttribute('data-queue-item','');
+    var title=(postText.value.trim().slice(0,64)||(window.RelayI18n?RelayI18n.t('Untitled post'):'Untitled post'))+(postText.value.trim().length>64?'…':'');
+    item.innerHTML='<span class="picon pi-ig">IG</span><div class="body"><b></b><p></p>'+
+      '<div class="meta"><span class="status st-wait" data-status>Awaiting approval</span><span data-when></span></div></div>'+
+      '<div class="actions"><button class="mini solid" data-approve type="button">Approve</button>'+
+      '<button class="mini" data-reschedule type="button">Reschedule +1 day</button></div>';
+    item.querySelector('b').textContent=title;
+    item.querySelector('p').textContent=platforms;
+    item.querySelector('[data-when]').textContent=whenText;
+    queueList.prepend(item);
+    wireQueueItem(item); refreshQueueCount();
+    if(window.RelayI18n) RelayI18n.apply(item);
+    showToast(window.RelayI18n?RelayI18n.t('Added to the approval queue. (Sample)'):'Added to the approval queue. (Sample)');
+    showView('queue');
+    document.getElementById('console').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+
+  /* ---- inbox ---- */
+  var inboxList=document.getElementById('inboxList'),
+      replyBox=document.getElementById('replyBox'),
+      replyText=document.getElementById('replyText'),
+      replyLabel=document.getElementById('replyLabel'),
+      activeItem=null;
+  function refreshInboxCount(){
+    document.getElementById('inboxCount').textContent=
+      inboxList.querySelectorAll('[data-inbox-item][data-state="open"]').length;
+  }
+  function resolveItem(item){
+    item.dataset.state='done';
+    var status=item.querySelector('[data-status]');
+    status.textContent=window.RelayI18n?RelayI18n.t('Resolved'):'Resolved'; status.className='status st-done';
+    var btn=item.querySelector('[data-resolve]');
+    btn.disabled=true; btn.textContent=window.RelayI18n?RelayI18n.t('Resolved'):'Resolved';
+    refreshInboxCount();
+  }
+  inboxList.querySelectorAll('[data-inbox-item]').forEach(function(item){
+    item.querySelector('[data-resolve]').addEventListener('click',function(){
+      resolveItem(item); showToast(window.RelayI18n?RelayI18n.t('Marked resolved. (Sample)'):'Marked resolved. (Sample)');
+    });
+    item.querySelector('[data-reply]').addEventListener('click',function(){
+      activeItem=item;
+      replyLabel.textContent=(window.RelayI18n?RelayI18n.t('Reply to '):'Reply to ')+item.querySelector('b').textContent.split('—')[0].trim();
+      replyBox.hidden=false; replyText.value=''; replyText.focus();
+      replyBox.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+  });
+  document.getElementById('cancelReply').addEventListener('click',function(){replyBox.hidden=true;activeItem=null});
+  document.getElementById('sendReply').addEventListener('click',function(){
+    if(!activeItem) return;
+    var text=replyText.value.trim();
+    if(!text){showToast(window.RelayI18n?RelayI18n.t('Write a reply first.'): 'Write a reply first.');return}
+    var slot=activeItem.querySelector('[data-reply-slot]');
+    var div=document.createElement('div');
+    div.className='sent-reply';
+    div.innerHTML='<b>'+(window.RelayI18n?RelayI18n.t('Northwind replied:'):'Northwind replied:')+'</b> ';
+    div.appendChild(document.createTextNode(text));
+    slot.appendChild(div);
+    resolveItem(activeItem);
+    replyBox.hidden=true; activeItem=null;
+    showToast(window.RelayI18n?RelayI18n.t('Reply posted and thread resolved. (Sample)'):'Reply posted and thread resolved. (Sample)');
+  });
+  document.querySelectorAll('[data-filter]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('[data-filter]').forEach(function(b){b.setAttribute('aria-pressed','false')});
+      btn.setAttribute('aria-pressed','true');
+      var f=btn.dataset.filter;
+      inboxList.querySelectorAll('[data-inbox-item]').forEach(function(item){
+        item.style.display=(f==='all'||item.dataset.state===f)?'':'none';
+      });
+    });
+  });
+  refreshInboxCount();
+
+  /* ---- analytics ---- */
+  var ranges={
+    '7':{labels:['Sat','Sun','Mon','Tue','Wed','Thu','Fri'],labelsEs:['sáb','dom','lun','mar','mié','jue','vie'],values:[42,38,55,61,58,74,96],
+         kpis:{reach:'148.2k',rate:'6.4%',visits:'11,208',clicks:'1,936'},
+         deltas:{reach:'▲ 18%',rate:'▲ 0.8 pts',visits:'▲ 24%',clicks:'▼ 3%'},
+         sub:'Sample data · last 7 days'},
+    '30':{labels:['Wk 1','Wk 2','Wk 3','Wk 4'],labelsEs:['Sem. 1','Sem. 2','Sem. 3','Sem. 4'],values:[310,386,442,521],
+         kpis:{reach:'512.6k',rate:'5.9%',visits:'39,874',clicks:'7,402'},
+         deltas:{reach:'▲ 31%',rate:'▲ 0.5 pts',visits:'▲ 28%',clicks:'▲ 9%'},
+         sub:'Sample data · last 30 days, by week'}
+  };
+  var bars=document.getElementById('bars');
+  function renderRange(key){
+    var r=ranges[key], max=Math.max.apply(null,r.values);
+    bars.innerHTML='';
+    r.values.forEach(function(v,i){
+      var col=document.createElement('div'); col.className='bar-col';
+      var val=document.createElement('b'); val.textContent=v>=100?v+'k':v;
+      var bar=document.createElement('div'); bar.className='bar'+(i%2?' alt':'');
+      bar.style.height=Math.round(v/max*72)+'%';
+      var lab=document.createElement('small'); lab.textContent=(window.RelayI18n&&RelayI18n.lang==='es'&&r.labelsEs)?r.labelsEs[i]:r.labels[i];
+      col.appendChild(val); col.appendChild(bar); col.appendChild(lab);
+      bars.appendChild(col);
+    });
+    Object.keys(r.kpis).forEach(function(k){
+      document.querySelector('[data-kpi="'+k+'"]').textContent=r.kpis[k];
+      var d=document.querySelector('[data-kpi-delta="'+k+'"]');
+      d.textContent=r.deltas[k];
+      d.className=r.deltas[k].indexOf('▼')===0?'down':'up';
+    });
+    document.getElementById('barsSub').textContent=window.RelayI18n?RelayI18n.t(r.sub):r.sub;
+  }
+  document.querySelectorAll('[data-range]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('[data-range]').forEach(function(b){b.setAttribute('aria-pressed','false')});
+      btn.setAttribute('aria-pressed','true');
+      renderRange(btn.dataset.range);
+    });
+  });
+  renderRange('7');
+})();
+</script>
+<script>
+(function(){
+  var ES = {
+    "SAMPLE DATA":"DATOS DE EJEMPLO",
+    "ALL DATA IS SAMPLE":"TODOS LOS DATOS SON DE EJEMPLO",
+    "Page sections":"Secciones de la página",
+    "Console":"Consola","Distribution":"Distribución","How it works":"Cómo funciona","Hire me":"Contrátame",
+    "Portfolio":"Portafolio","Social Media Management":"Gestión de Redes Sociales",
+    "Your social media,":"Tus redes sociales,","handled end to end.":"gestionadas de principio a fin.",
+    "I plan, write, design and schedule your content across Instagram, TikTok, LinkedIn, X and YouTube — then manage the comments and report back on what worked. You approve everything before it posts, and you never have to open six apps again. Below is Relay, the working console behind the service.":
+    "Planifico, escribo, diseño y programo tu contenido en Instagram, TikTok, LinkedIn, X y YouTube; después gestiono los comentarios y te informo de lo que ha funcionado. Tú apruebas todo antes de publicarse y no vuelves a abrir seis aplicaciones. Abajo está Relay, la consola que hace funcionar el servicio.",
+    "Hire me for social media":"Contrátame para tus redes",
+    "Try the live demo ↓":"Prueba la demo en vivo ↓",
+    "How it joins the portfolio — the fourth admin interface, with its own tab:":
+    "Cómo se suma al portafolio: la cuarta interfaz de administración, con su propia pestaña:",
+    "infrastructure":"infraestructura","commerce":"comercio","analytics":"analítica","social media":"redes sociales",
+    "Sample Instagram post mockup":"Ejemplo de publicación de Instagram",
+    "Scheduled":"Programado","TikTok cut of the same shoot":"Versión TikTok de la misma sesión",
+    "Today · 18:30 · auto-captioned":"Hoy · 18:30 · subtítulos automáticos",
+    "Original audio · Sample post":"Audio original · Publicación de ejemplo",
+    "NORTHWIND STUDIO — REBRAND DIARY 04":"NORTHWIND STUDIO — DIARIO DE REBRANDING 04",
+    "A bakery, rebranded in five days.":"Una panadería, renovada en cinco días.",
+    "1,284 likes":"1.284 Me gusta",
+    "Day four: the new signage goes up. Full story in the carousel →":
+    "Día cuatro: se instala el nuevo rótulo. La historia completa, en el carrusel →",
+    "View all 96 comments · Sample data":"Ver los 96 comentarios · Datos de ejemplo",
+    "Needs reply":"Necesita respuesta","“Do you take on cafés too?”":"«¿También trabajáis con cafeterías?»",
+    "Instagram comment · 12 min ago":"Comentario de Instagram · hace 12 min",
+    "What you get":"Lo que obtienes",
+    "Consistent posting, without it eating your week":"Publicaciones constantes, sin que te coman la semana",
+    "A week planned in advance":"Una semana planificada por adelantado",
+    "Your content calendar is filled before Monday starts — no scrambling for something to post.":
+    "Tu calendario de contenido está completo antes de que empiece el lunes: nada de improvisar qué publicar.",
+    "Nothing posts without you":"Nada se publica sin ti",
+    "Every post waits in an approval queue until you sign it off from your phone.":
+    "Cada publicación espera en una cola de aprobación hasta que la confirmas desde tu móvil.",
+    "Every comment answered":"Cada comentario, respondido",
+    "Comments, mentions and DMs from all platforms land in one inbox and get handled daily.":
+    "Comentarios, menciones y mensajes directos de todas las plataformas llegan a una sola bandeja y se atienden a diario.",
+    "Proof, monthly":"Resultados, cada mes",
+    "A plain-language report: what reached people, what converted, what we change next.":
+    "Un informe en lenguaje claro: qué llegó a la gente, qué convirtió y qué cambiamos después.",
+    "Live demo · Relay console":"Demo en vivo · Consola Relay",
+    "This is the backend you'd get":"Este es el panel que tendrías",
+    "Relay is the workspace your accounts would live in. Try it with a sample client, Northwind Studio: switch views, write a post and watch it reformat per platform, approve the queue, answer the inbox. Every name and number is sample data.":
+    "Relay es el espacio donde vivirían tus cuentas. Pruébalo con un cliente de ejemplo, Northwind Studio: cambia de vista, escribe una publicación y mira cómo se adapta a cada plataforma, aprueba la cola y responde la bandeja de entrada. Todos los nombres y cifras son datos de ejemplo.",
+    "Relay console views":"Vistas de la consola Relay",
+    "Sample client workspace":"Espacio de cliente de ejemplo",
+    "Overview":"Resumen","Calendar":"Calendario","Composer":"Redactor","Queue":"Cola","Inbox":"Bandeja","Analytics":"Analítica",
+    "6 accounts linked":"6 cuentas vinculadas",
+    "Good evening, Northwind":"Buenas tardes, Northwind",
+    "Friday 11 December · 4 posts going out this weekend":"Viernes 11 de diciembre · 4 publicaciones este fin de semana",
+    "Reach · 7 days":"Alcance · 7 días","148.2k":"148,2 mil",
+    "▲ 18% vs last week":"▲ 18 % vs. semana anterior",
+    "Engagement":"Interacción","9,431":"9.431","▲ 11% vs last week":"▲ 11 % vs. semana anterior",
+    "New followers":"Nuevos seguidores","▲ 6% vs last week":"▲ 6 % vs. semana anterior",
+    "Awaiting approval":"Esperando aprobación","2 due today":"2 vencen hoy",
+    "How one post gets distributed":"Cómo se distribuye una publicación",
+    "Write it once in the composer. Relay reformats it per platform — crop, caption length, hashtags, first comment — and schedules each version at that platform's best time.":
+    "Escríbela una vez en el redactor. Relay la adapta a cada plataforma —recorte, longitud del texto, hashtags, primer comentario— y programa cada versión a la mejor hora de esa plataforma.",
+    "“A bakery, rebranded in five days.”":"«Una panadería, renovada en cinco días.»",
+    "1 caption · 1 carousel · 1 vertical cut · approved by client":
+    "1 texto · 1 carrusel · 1 versión vertical · aprobado por el cliente",
+    "Carousel · today 17:45":"Carrusel · hoy 17:45",
+    "Vertical cut · today 18:30":"Versión vertical · hoy 18:30",
+    "Case-study post · Mon 08:15":"Caso de estudio · lun. 08:15",
+    "4-post thread · today 19:05":"Hilo de 4 publicaciones · hoy 19:05",
+    "Next out the door":"Próximas publicaciones",
+    "Scheduled posts, soonest first.":"Publicaciones programadas, las más próximas primero.",
+    "TODAY 17:45":"HOY 17:45","TODAY 18:30":"HOY 18:30","SAT 10:00":"SÁB. 10:00","MON 08:15":"LUN. 08:15",
+    "Bakery rebrand — carousel":"Rebranding de la panadería — carrusel",
+    "Instagram · approved by Marta (client)":"Instagram · aprobado por Marta (cliente)",
+    "Ready":"Listo","Signage going up — 22s cut":"Instalación del rótulo — versión de 22 s",
+    "TikTok · captions burned in":"TikTok · subtítulos integrados",
+    "Studio playlist, vol. 12":"Playlist del estudio, vol. 12",
+    "Threads + Instagram story":"Threads + historia de Instagram",
+    "Review":"Revisar","What a five-day rebrand costs":"Cuánto cuesta un rebranding de cinco días",
+    "LinkedIn · long-form":"LinkedIn · formato largo","Draft":"Borrador",
+    "Needs a human":"Necesita atención","The inbox, triaged.":"La bandeja, priorizada.",
+    "Instagram comment · potential lead":"Comentario de Instagram · posible cliente",
+    "Lead":"Cliente potencial","Mention from @barrio.eats":"Mención de @barrio.eats",
+    "Tagged in a story · 40 min ago":"Etiquetado en una historia · hace 40 min",
+    "Mention":"Mención","Spam link in comments":"Enlace de spam en comentarios",
+    "Auto-held by moderation rules":"Retenido automáticamente por moderación","Held":"Retenido",
+    "Content calendar":"Calendario de contenido",
+    "Week of 14 December · sample schedule":"Semana del 14 de diciembre · horario de ejemplo",
+    "MON":"LUN.","TUE":"MAR.","WED":"MIÉ.","THU":"JUE.","FRI":"VIE.","SAT":"SÁB.","SUN":"DOM.",
+    "Process reel: type choices":"Reel del proceso: elección tipográfica",
+    "Logo redraw, 30 seconds":"Redibujo del logo, 30 segundos",
+    "Thread: pricing a rebrand":"Hilo: cómo poner precio a un rebranding",
+    "Before / after carousel":"Carrusel antes / después",
+    "Open slot — story poll?":"Hueco libre: ¿encuesta en historias?",
+    "Studio tour, full cut":"Visita al estudio, versión completa",
+    "Studio tour, vertical cut":"Visita al estudio, versión vertical",
+    "Rebrand thread, part 2":"Hilo del rebranding, parte 2",
+    "Rest day — nothing scheduled":"Día de descanso: nada programado",
+    "Write once — preview exactly how each platform will show it.":
+    "Escribe una vez y previsualiza exactamente cómo se verá en cada plataforma.",
+    "Post copy":"Texto de la publicación",
+    "Fits every selected platform":"Encaja en todas las plataformas seleccionadas",
+    "Over the X limit — Relay would split this into a thread":
+    "Supera el límite de X: Relay lo dividiría en un hilo",
+    "Publish to":"Publicar en","Schedule for":"Programar para",
+    "Add to approval queue":"Añadir a la cola de aprobación",
+    "Instagram · feed post":"Instagram · publicación",
+    "♥ Like":"♥ Me gusta","◯ Comment":"◯ Comentar","➤ Share":"➤ Compartir",
+    "↩ Reply":"↩ Responder","⇄ Repost":"⇄ Republicar","▥ 12.4k views":"▥ 12,4 mil visualizaciones",
+    "Design studio · LinkedIn":"Estudio de diseño · LinkedIn",
+    "↗ Repost":"↗ Republicar",
+    "TikTok · caption":"TikTok · descripción","♪ original sound":"♪ sonido original",
+    "Approval queue":"Cola de aprobación",
+    "Nothing publishes until the client signs it off.":"Nada se publica hasta que el cliente lo aprueba.",
+    "Threads + Instagram story · the songs behind this week's work.":
+    "Threads + historia de Instagram · las canciones detrás del trabajo de esta semana.",
+    "Sat 19 Dec · 10:00":"sáb. 19 dic · 10:00","Mon 14 Dec · 08:15":"lun. 14 dic · 08:15",
+    "Thu 17 Dec · 18:00":"jue. 17 dic · 18:00",
+    "Approve":"Aprobar","Reschedule +1 day":"Reprogramar +1 día",
+    "Awaiting approval":"Esperando aprobación",
+    "LinkedIn long-form · budget breakdown, no vague “it depends”.":
+    "LinkedIn, formato largo · desglose de presupuesto, sin vagos «depende».",
+    "Studio tour — full cut":"Visita al estudio — versión completa",
+    "YouTube · 6 min · thumbnail option B attached.":
+    "YouTube · 6 min · miniatura opción B adjunta.",
+    "Engagement inbox":"Bandeja de interacción",
+    "Comments, mentions and DMs from every linked account, in one list.":
+    "Comentarios, menciones y mensajes directos de todas las cuentas vinculadas, en una sola lista.",
+    "Filter inbox":"Filtrar la bandeja","All":"Todo","Resolved":"Resuelto","Reply":"Responder","Resolve":"Resolver",
+    "@cafe.luna — “Do you take on cafés too?”":"@cafe.luna — «¿También trabajáis con cafeterías?»",
+    "Instagram comment on the bakery carousel · 12 min ago · flagged as a lead":
+    "Comentario de Instagram en el carrusel de la panadería · hace 12 min · marcado como cliente potencial",
+    "Marta Vidal — “Love the budget breakdown.”":"Marta Vidal — «Me encanta el desglose del presupuesto.»",
+    "LinkedIn comment · 1 h ago · client contact":"Comentario de LinkedIn · hace 1 h · contacto del cliente",
+    "@type.nerd — “What font is the signage?”":"@type.nerd — «¿Qué tipografía es la del rótulo?»",
+    "TikTok comment · 2 h ago":"Comentario de TikTok · hace 2 h",
+    "@barrio.eats — “Collab on the spring menu?”":"@barrio.eats — «¿Colaboramos en el menú de primavera?»",
+    "X mention · yesterday · replied and moved to email":
+    "Mención en X · ayer · respondido y pasado a correo",
+    "Write a reply in Northwind's voice…":"Escribe una respuesta con la voz de Northwind…",
+    "Post reply (sample)":"Publicar respuesta (ejemplo)","Cancel":"Cancelar",
+    "Sample only — nothing is sent anywhere.":"Solo un ejemplo: no se envía nada a ningún sitio.",
+    "What the week's posting actually did.":"Lo que lograron realmente las publicaciones de la semana.",
+    "Analytics range":"Periodo de analítica","7 days":"7 días","30 days":"30 días",
+    "Reach":"Alcance","Engagement rate":"Tasa de interacción","6.4%":"6,4 %",
+    "▲ 0.8 pts":"▲ 0,8 pts","Profile visits":"Visitas al perfil","11,208":"11.208",
+    "Link clicks":"Clics en enlaces","1,936":"1.936",
+    "Engagement by day":"Interacción por día",
+    "Sample data · last 7 days":"Datos de ejemplo · últimos 7 días",
+    "Sample data · last 30 days, by week":"Datos de ejemplo · últimos 30 días, por semana",
+    "Bar chart of sample daily engagement, peaking on Friday":
+    "Gráfico de barras de la interacción diaria de ejemplo, con pico el viernes",
+    "Where reach comes from":"De dónde viene el alcance",
+    "Share by platform, same period.":"Cuota por plataforma, mismo periodo.",
+    "Best performer: the bakery carousel — 38.1k reach, 212 saves, 14 profile taps that turned into enquiries.":
+    "Mejor resultado: el carrusel de la panadería, con 38,1 mil de alcance, 212 guardados y 14 toques al perfil que se convirtieron en consultas.",
+    "How it works for you":"Cómo funciona para ti",
+    "From your accounts to your audience":"De tus cuentas a tu audiencia",
+    "Your accounts link once, content flows through your approval, and every comment and result comes back to one place you can check anytime.":
+    "Tus cuentas se vinculan una sola vez, el contenido pasa por tu aprobación y cada comentario y resultado vuelve a un único lugar que puedes consultar cuando quieras.",
+    "How content flows through Relay":"Cómo fluye el contenido por Relay",
+    "Step 1":"Paso 1","Link accounts":"Vincular cuentas",
+    "Client connects each platform once with official sign-in. No passwords shared, access revocable anytime.":
+    "El cliente conecta cada plataforma una vez con el inicio de sesión oficial. Sin compartir contraseñas y con acceso revocable en cualquier momento.",
+    "Step 2":"Paso 2","Plan & write":"Planificar y escribir",
+    "Calendar and composer turn one idea into per-platform versions.":
+    "El calendario y el redactor convierten una idea en versiones para cada plataforma.",
+    "Step 3":"Paso 3","Client approves":"El cliente aprueba",
+    "Queue sends a preview link; nothing publishes without a sign-off.":
+    "La cola envía un enlace de vista previa; nada se publica sin aprobación.",
+    "Step 4":"Paso 4","Publish on schedule":"Publicación programada",
+    "Each version posts at its platform's best time, automatically.":
+    "Cada versión se publica automáticamente a la mejor hora de su plataforma.",
+    "Step 5":"Paso 5","Engage & report":"Interactuar e informar",
+    "Comments land in one inbox; results roll into a monthly report.":
+    "Los comentarios llegan a una sola bandeja; los resultados se recogen en un informe mensual.",
+    "Linked social accounts":"Cuentas sociales vinculadas",
+    "One workspace per client, every platform connected through its official API.":
+    "Un espacio por cliente, con cada plataforma conectada mediante su API oficial.",
+    "Instagram · 48.2k followers":"Instagram · 48,2 mil seguidores",
+    "TikTok · 21.7k followers":"TikTok · 21,7 mil seguidores",
+    "LinkedIn page · 6.4k followers":"Página de LinkedIn · 6,4 mil seguidores",
+    "Connected":"Conectada","YouTube · token expires in 9 days":"YouTube · el acceso caduca en 9 días",
+    "Reconnect soon":"Reconectar pronto",
+    "Engagement management":"Gestión de la interacción",
+    "Community work without opening six apps.":"Trabajo de comunidad sin abrir seis aplicaciones.",
+    "Unified inbox: comments, mentions and DMs, triaged by urgency":
+    "Bandeja unificada: comentarios, menciones y mensajes directos, priorizados por urgencia",
+    "Reply templates in the client's voice, with lead flagging":
+    "Plantillas de respuesta con la voz del cliente y marcado de clientes potenciales",
+    "Moderation rules hold spam and abuse before anyone sees them":
+    "Las reglas de moderación retienen el spam y los abusos antes de que nadie los vea",
+    "Response-time tracking, so nothing sits unanswered overnight":
+    "Seguimiento de tiempos de respuesta, para que nada quede sin contestar de un día para otro",
+    "Scheduling & approval workflow":"Programación y flujo de aprobación",
+    "The client stays in control without living in the tool.":
+    "El cliente mantiene el control sin tener que vivir dentro de la herramienta.",
+    "Weekly calendar the client can view at any time":
+    "Calendario semanal que el cliente puede ver en cualquier momento",
+    "One-tap approve / request changes from an email or phone":
+    "Aprobar o pedir cambios con un toque desde el correo o el móvil",
+    "Best-time scheduling per platform, per audience":
+    "Programación a la mejor hora por plataforma y por audiencia",
+    "Full audit trail: who wrote, approved and published what":
+    "Registro completo: quién escribió, aprobó y publicó cada cosa",
+    "Analytics & reporting":"Analítica e informes",
+    "Proof the work is working, in language a client understands.":
+    "La prueba de que el trabajo funciona, en un lenguaje que el cliente entiende.",
+    "Reach, engagement and follower growth across all platforms":
+    "Alcance, interacción y crecimiento de seguidores en todas las plataformas",
+    "Best and worst posts, with the “why” attached":
+    "Las mejores y peores publicaciones, con el «por qué» incluido",
+    "Monthly report generated from the same data — no screenshots":
+    "Informe mensual generado desde los mismos datos, sin capturas de pantalla",
+    "Enquiry tracking: comments that turned into real leads":
+    "Seguimiento de consultas: comentarios que se convirtieron en clientes reales",
+    "Client":"Cliente","Approver":"Aprobador",
+    "Sees the calendar and queue, approves or requests changes, reads the monthly report. Never touches a password.":
+    "Ve el calendario y la cola, aprueba o pide cambios y lee el informe mensual. Nunca toca una contraseña.",
+    "Studio":"Estudio","Editor":"Editor",
+    "Plans the calendar, writes and designs posts, schedules distribution across platforms.":
+    "Planifica el calendario, escribe y diseña las publicaciones y programa su distribución en las plataformas.",
+    "Community manager":"Community manager",
+    "Works the inbox daily — replies, moderation, lead flagging — inside agreed response times.":
+    "Trabaja la bandeja a diario —respuestas, moderación, marcado de clientes potenciales— dentro de los tiempos de respuesta acordados.",
+    "Work with me":"Trabaja conmigo",
+    "Want your feeds handled like this?":"¿Quieres que tus redes se gestionen así?",
+    "Tell me about your business and which platforms matter to you. I'll come back with a content plan for your first month and what working together would look like — no obligation.":
+    "Cuéntame sobre tu negocio y qué plataformas te importan. Te responderé con un plan de contenido para tu primer mes y cómo sería trabajar juntos, sin compromiso.",
+    "Get in touch via my portfolio":"Contacta a través de mi portafolio",
+    "Explore the demo again":"Explorar la demo otra vez",
+    "Intro call.":"Llamada inicial.",
+    "Your goals, your audience, the platforms worth your time.":
+    "Tus objetivos, tu audiencia y las plataformas que merecen tu tiempo.",
+    "Accounts linked, calendar built.":"Cuentas vinculadas, calendario creado.",
+    "Your Relay workspace is set up and your first week is planned.":
+    "Tu espacio de Relay queda configurado y tu primera semana, planificada.",
+    "You approve, I publish.":"Tú apruebas, yo publico.",
+    "Content goes out on schedule; comments get answered daily.":
+    "El contenido sale según lo programado y los comentarios se responden a diario.",
+    "Monthly report.":"Informe mensual.",
+    "What worked, what didn't, and the plan for next month.":
+    "Lo que funcionó, lo que no, y el plan para el mes siguiente.",
+    "· Social Media Management — portfolio mockup":"· Gestión de Redes Sociales — ejemplo de portafolio",
+    "Sits alongside Forge · Atelier · Pulse":"Junto a Forge · Atelier · Pulse",
+    "Under the hood":"Bajo el capó",
+    "A real backend behind the service":"Un backend real detrás del servicio",
+    "Every approval, schedule and reply runs through Relay's API — so your accounts, content and results stay in one auditable system, not scattered across apps.":
+    "Cada aprobación, programación y respuesta pasa por la API de Relay, para que tus cuentas, tu contenido y tus resultados vivan en un único sistema auditable, no dispersos entre aplicaciones.",
+    "SAMPLE":"EJEMPLO",
+    "Sample Relay API request":"Ejemplo de petición a la API de Relay",
+    "// one post, every platform":"// una publicación, todas las plataformas",
+    /* dynamic */
+    "Approved · scheduled":"Aprobado · programado","Approved ✓":"Aprobado ✓",
+    "Approved — it will publish on schedule. (Sample)":"Aprobado: se publicará según lo programado. (Ejemplo)",
+    "Moved one day later: ":"Movido un día después: ",
+    "Unscheduled":"Sin programar","Untitled post":"Publicación sin título",
+    "No platform selected":"Ninguna plataforma seleccionada",
+    "Added to the approval queue. (Sample)":"Añadido a la cola de aprobación. (Ejemplo)",
+    "Marked resolved. (Sample)":"Marcado como resuelto. (Ejemplo)",
+    "Reply to ":"Responder a ","Write a reply first.":"Escribe primero una respuesta.",
+    "Northwind replied:":"Northwind respondió:",
+    "Reply posted and thread resolved. (Sample)":"Respuesta publicada e hilo resuelto. (Ejemplo)",
+    "Your post will appear here…":"Tu publicación aparecerá aquí…"
+  };
+  var EN = {};
+  Object.keys(ES).forEach(function(k){ EN[ES[k]] = k; });
+  var SAMPLE_EN = "Day four of the bakery rebrand: the new signage goes up. Five days, one small team, zero stock photos. Full story in the carousel →";
+  var SAMPLE_ES = "Día cuatro del rebranding de la panadería: se instala el nuevo rótulo. Cinco días, un equipo pequeño, cero fotos de stock. La historia completa, en el carrusel →";
+  var TITLES = {en:"Relay — Social Media Management", es:"Relay — Gestión de Redes Sociales"};
+
+  function stored(){ try{ return localStorage.getItem("relay-lang"); }catch(e){ return null; } }
+  function remember(v){ try{ localStorage.setItem("relay-lang", v); }catch(e){} }
+  var lang = stored();
+  if(lang!=="en" && lang!=="es"){
+    lang = (navigator.language||"en").toLowerCase().indexOf("es")===0 ? "es" : "en";
+  }
+
+  function translateText(raw, target){
+    var m = raw.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    var core = m[2].replace(/\s+/g," ");
+    if(!core) return raw;
+    var rep = target==="es" ? ES[core] : EN[core];
+    if(rep===undefined){
+      var rm = core.match(/^(Reply to |Responder a )(.+)$/);
+      if(rm) rep = (target==="es" ? "Responder a " : "Reply to ") + rm[2];
+    }
+    return rep===undefined ? raw : m[1]+rep+m[3];
+  }
+  function apply(root){
+    root = root || document.body;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode:function(node){
+        var el = node.parentElement;
+        if(!el || el.closest("script,style,textarea,[data-preview-text]")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function(n){ n.nodeValue = translateText(n.nodeValue, lang); });
+    root.querySelectorAll("[placeholder],[aria-label]").forEach(function(el){
+      ["placeholder","aria-label"].forEach(function(attr){
+        if(el.hasAttribute(attr)) el.setAttribute(attr, translateText(el.getAttribute(attr), lang));
+      });
+    });
+  }
+  function setLang(next, save){
+    lang = next;
+    if(save) remember(lang);
+    document.documentElement.lang = lang;
+    document.title = TITLES[lang];
+    document.querySelectorAll("[data-lang]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.dataset.lang===lang ? "true" : "false");
+    });
+    var post = document.getElementById("postText");
+    if(post && (post.value===SAMPLE_EN || post.value===SAMPLE_ES)){
+      post.value = lang==="es" ? SAMPLE_ES : SAMPLE_EN;
+      post.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+    apply(document.body);
+    var activeRange = document.querySelector("[data-range][aria-pressed='true']");
+    if(activeRange) activeRange.click();
+  }
+  window.RelayI18n = {
+    get lang(){ return lang; },
+    t:function(en){ return lang==="es" && ES[en]!==undefined ? ES[en] : en; },
+    apply:apply
+  };
+  document.querySelectorAll("[data-lang]").forEach(function(b){
+    b.addEventListener("click", function(){ setLang(b.dataset.lang, true); });
+  });
+  setLang(lang, false);
+
+  /* ---- scroll reveals ---- */
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var revealSel = ".hero-grid > div, .sec-head, .outcome, .console, .arch-step, .api-panel, .client-card, .role, .hire";
+  var revealEls = [].slice.call(document.querySelectorAll(revealSel));
+  if(reduced || !("IntersectionObserver" in window)){
+    revealEls.forEach(function(el){ el.classList.add("in"); });
+  } else {
+    revealEls.forEach(function(el){
+      el.classList.add("reveal");
+      var sibs = el.parentElement ? [].slice.call(el.parentElement.children).indexOf(el) : 0;
+      el.style.transitionDelay = Math.min(sibs,4)*70 + "ms";
+    });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, {threshold:0.08, rootMargin:"0px 0px -4% 0px"});
+    revealEls.forEach(function(el){ io.observe(el); });
+  }
+
+  /* ---- parallax: scroll layers + hero mouse depth ---- */
+  if(!reduced){
+    var layers = [].slice.call(document.querySelectorAll("[data-parallax]"));
+    var ticking = false;
+    function update(){
+      ticking = false;
+      var vh = window.innerHeight;
+      layers.forEach(function(el){
+        var speed = parseFloat(el.dataset.parallax)||0;
+        var y;
+        if(el.classList.contains("orb") || el.classList.contains("ring")){
+          y = window.scrollY * speed * 0.55;
+        } else {
+          var r = el.getBoundingClientRect();
+          y = ((r.top + r.height/2) - vh/2) * -speed;
+          y = Math.max(-46, Math.min(46, y));
+        }
+        el.style.setProperty("--py", y.toFixed(1)+"px");
+      });
+    }
+    function request(){ if(!ticking){ ticking=true; requestAnimationFrame(update); } }
+    window.addEventListener("scroll", request, {passive:true});
+    window.addEventListener("resize", request);
+    update();
+
+    var stage = document.querySelector(".stage");
+    if(stage && window.matchMedia("(hover:hover)").matches){
+      var depthEls = [].slice.call(stage.querySelectorAll("[data-depth]"));
+      stage.addEventListener("pointermove", function(e){
+        var r = stage.getBoundingClientRect();
+        var dx = (e.clientX - r.left)/r.width - .5;
+        var dy = (e.clientY - r.top)/r.height - .5;
+        depthEls.forEach(function(el){
+          var d = parseFloat(el.dataset.depth)||0;
+          el.style.setProperty("--mx", (dx*d).toFixed(1)+"px");
+          el.style.setProperty("--my", (dy*d).toFixed(1)+"px");
+        });
+      });
+      stage.addEventListener("pointerleave", function(){
+        depthEls.forEach(function(el){
+          el.style.setProperty("--mx","0px"); el.style.setProperty("--my","0px");
+        });
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>
