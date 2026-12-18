@@ -139,7 +139,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(58px,8.6vw,118px);
 .marquee-track{display:flex;gap:0;width:max-content;animation:scrollx 30s linear infinite}
 .marquee:hover .marquee-track{animation-play-state:paused}
 .marquee-track span{display:inline-flex;align-items:center;gap:26px;padding-right:26px;font-family:var(--display);font-weight:600;font-size:19px;color:var(--ink);white-space:nowrap}
-.marquee-track i{width:9px;height:9px;border-radius:50%;flex:none}
+.marquee-track i{width:9px;height:9px;border-radius:50%;flex:none}.marquee-track img{width:26px;height:26px;flex:none}
 @keyframes scrollx{to{transform:translateX(-50%)}}
 
 /* ---------- stats ---------- */
@@ -657,7 +657,7 @@ var I18N = {
     _openMenu: "Open menu", _closeMenu: "Close menu",
     _socialSubject: "Social Media Management",
     _lbClose: "Close", _lbPrev: "Previous screenshot", _lbNext: "Next screenshot", _lbOf: "of",
-    _marquee: ["Presentation Websites","AI Agents","Applications & Data","Social Media Management","Node.js","Laravel","PostgreSQL","Angular"],
+    _marquee: ["Node.js","Laravel","PostgreSQL","Angular"],
     logoSub: "<strong>Terminal E</strong>",
     navAbout: "About", navWork: "Work", navProjects: "Projects",
     navPortfolio: "Portfolio", navSocial: "Social Media Management",
@@ -738,7 +738,7 @@ var I18N = {
     _openMenu: "Abrir menú", _closeMenu: "Cerrar menú",
     _socialSubject: "Gestión de redes sociales",
     _lbClose: "Cerrar", _lbPrev: "Captura anterior", _lbNext: "Captura siguiente", _lbOf: "de",
-    _marquee: ["Sitios de presentación","Agentes de IA","Aplicaciones y datos","Gestión de redes sociales","Node.js","Laravel","PostgreSQL","Angular"],
+    _marquee: ["Node.js","Laravel","PostgreSQL","Angular"],
     logoSub: "<strong>Terminal E</strong>",
     navAbout: "Sobre mí", navWork: "Trayectoria", navProjects: "Proyectos",
     navPortfolio: "Portafolio", navSocial: "Redes sociales",
@@ -824,9 +824,10 @@ var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function buildMarquee(dict) {
   var track = document.getElementById('marqueeTrack');
   var html = "";
-  for (var r = 0; r < 2; r++) {
+  var LOGOS = {"Node.js":"assets/stack/nodejs.svg","Laravel":"assets/stack/laravel.svg","PostgreSQL":"assets/stack/postgresql.svg","Angular":"assets/stack/angular.svg"};
+  for (var r = 0; r < 4; r++) {
     dict._marquee.forEach(function (word, i) {
-      html += '<span>' + word + '<i style="background:' + MARQUEE_COLORS[i % MARQUEE_COLORS.length] + '"></i></span>';
+      html += '<span><img src="' + LOGOS[word] + '" alt="">' + word + '<i style="background:' + MARQUEE_COLORS[i % MARQUEE_COLORS.length] + '"></i></span>';
     });
   }
   track.innerHTML = html;
