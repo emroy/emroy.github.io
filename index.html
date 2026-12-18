@@ -657,7 +657,7 @@ var I18N = {
     _openMenu: "Open menu", _closeMenu: "Close menu",
     _socialSubject: "Social Media Management",
     _lbClose: "Close", _lbPrev: "Previous screenshot", _lbNext: "Next screenshot", _lbOf: "of",
-    _marquee: ["Node.js","Laravel","PostgreSQL","Angular"],
+    _marquee: ["Node.js","Laravel","PostgreSQL","Angular","Muse","Grokbot","Express","MySQL","React"],
     logoSub: "<strong>Terminal E</strong>",
     navAbout: "About", navWork: "Work", navProjects: "Projects",
     navPortfolio: "Portfolio", navSocial: "Social Media Management",
@@ -738,7 +738,7 @@ var I18N = {
     _openMenu: "Abrir menú", _closeMenu: "Cerrar menú",
     _socialSubject: "Gestión de redes sociales",
     _lbClose: "Cerrar", _lbPrev: "Captura anterior", _lbNext: "Captura siguiente", _lbOf: "de",
-    _marquee: ["Node.js","Laravel","PostgreSQL","Angular"],
+    _marquee: ["Node.js","Laravel","PostgreSQL","Angular","Muse","Grokbot","Express","MySQL","React"],
     logoSub: "<strong>Terminal E</strong>",
     navAbout: "Sobre mí", navWork: "Trayectoria", navProjects: "Proyectos",
     navPortfolio: "Portafolio", navSocial: "Redes sociales",
@@ -824,8 +824,8 @@ var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function buildMarquee(dict) {
   var track = document.getElementById('marqueeTrack');
   var html = "";
-  var LOGOS = {"Node.js":"assets/stack/nodejs.svg","Laravel":"assets/stack/laravel.svg","PostgreSQL":"assets/stack/postgresql.svg","Angular":"assets/stack/angular.svg"};
-  for (var r = 0; r < 4; r++) {
+  var LOGOS = {"Node.js":"assets/stack/nodejs.svg","Laravel":"assets/stack/laravel.svg","PostgreSQL":"assets/stack/postgresql.svg","Angular":"assets/stack/angular.svg","Muse":"assets/stack/muse.png","Grokbot":"assets/stack/grokbot.png","Express":"assets/stack/express.svg","MySQL":"assets/stack/mysql.svg","React":"assets/stack/react.svg"};
+  for (var r = 0; r < 2; r++) {
     dict._marquee.forEach(function (word, i) {
       html += '<span><img src="' + LOGOS[word] + '" alt="">' + word + '<i style="background:' + MARQUEE_COLORS[i % MARQUEE_COLORS.length] + '"></i></span>';
     });
