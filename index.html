@@ -76,6 +76,8 @@ nav.main a.enquire:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(
   radial-gradient(560px 380px at 88% -6%,rgba(139,92,246,.14),transparent 65%),
   radial-gradient(520px 360px at -8% 30%,rgba(56,189,248,.12),transparent 65%),
   radial-gradient(460px 320px at 55% 115%,rgba(0,229,255,.10),transparent 65%);pointer-events:none}
+.hero-video{display:none}
+@media(min-width:1024px){.hero-video{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;pointer-events:none}.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,20,.82),rgba(5,8,20,.45) 55%,rgba(5,8,20,.25));pointer-events:none}.hero-grid{z-index:1}}
 .hero-grid{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(36px,6vw,80px);align-items:center}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan-soft);background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.22);padding:8px 16px;border-radius:999px;margin-bottom:28px}
 .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 4px rgba(0,229,255,.18),0 0 14px rgba(0,229,255,.8)}
@@ -381,6 +383,7 @@ footer .f-name i{font-style:normal;color:var(--cyan)}
 <main id="top">
 
   <div class="hero">
+    <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/hero-poster.jpg" aria-hidden="true"><source src="assets/hero.mp4" type="video/mp4"></video>
     <div class="wrap hero-grid">
       <div>
         <p class="eyebrow"><i></i><span data-i18n="heroEyebrow">// full-stack developer · spain</span></p>
