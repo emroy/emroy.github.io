@@ -273,6 +273,7 @@ body.lb-lock{overflow:hidden}
 .stack-list span:nth-child(7n+5):hover{background:var(--indigo)}
 .stack-list span:nth-child(7n+6):hover{background:var(--indigo)}
 .stack-list span:nth-child(7n+7):hover{background:var(--ink);color:#0a0c16}
+.stack-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}.stack-group{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:22px}.stack-group h3{margin:0 0 16px;font-family:var(--display);font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}.stack-combo{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:11px 0;border-top:1px solid var(--line);font-weight:600}.stack-combo:first-of-type{border-top:none}.stack-combo img{width:24px;height:24px}.stack-combo b{color:var(--muted);font-weight:400}
 .stack-note{margin-top:26px;font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 
 /* social */
@@ -593,9 +594,7 @@ footer .f-name i{font-style:normal;color:var(--cyan)}
       <p class="kicker" style="color:var(--violet-soft)"><i style="background:var(--violet)"></i><span data-i18n="stackTag">// stack</span></p>
       <h2 data-i18n="stackH">The <span class="grad">stack</span></h2>
     </div>
-    <div class="stack-list reveal">
-      <span>Node.js</span><span>Express</span><span>PHP</span><span>Laravel</span><span>PostgreSQL</span><span>MySQL</span><span>Angular</span>
-    </div>
+    <div class="stack-groups reveal"><div class="stack-group"><h3>Node</h3><div class="stack-combo"><img src="assets/stack/nodejs.svg" alt=""> Node.js <b>+</b> <img src="assets/stack/express.svg" alt=""> Express <b>+</b> <img src="assets/stack/mongodb.svg" alt=""> MongoDB</div><div class="stack-combo"><img src="assets/stack/nodejs.svg" alt=""> Node.js <b>+</b> <img src="assets/stack/express.svg" alt=""> Express <b>+</b> <img src="assets/stack/mysql.svg" alt=""> MySQL</div></div><div class="stack-group"><h3>React</h3><div class="stack-combo"><img src="assets/stack/react.svg" alt=""> React <b>+</b> <img src="assets/stack/mongodb.svg" alt=""> MongoDB</div><div class="stack-combo"><img src="assets/stack/react.svg" alt=""> React <b>+</b> <img src="assets/stack/mysql.svg" alt=""> MySQL</div></div><div class="stack-group"><h3>PHP</h3><div class="stack-combo"><img src="assets/stack/laravel.svg" alt=""> Laravel <b>+</b> <img src="assets/stack/mysql.svg" alt=""> MySQL</div><div class="stack-combo"><img src="assets/stack/laravel.svg" alt=""> Laravel <b>+</b> <img src="assets/stack/postgresql.svg" alt=""> PostgreSQL</div><div class="stack-combo"><img src="assets/stack/wordpress.svg" alt=""> WordPress <b>+</b> <img src="assets/stack/woocommerce.svg" alt=""> WooCommerce</div><div class="stack-combo"><img src="assets/stack/wordpress.svg" alt=""> WordPress <b>+</b> <img src="assets/stack/elementor.svg" alt=""> Elementor</div></div></div>
     <p class="stack-note reveal" data-i18n="stackNote">// used in conjunction with AI tooling</p>
   </section>
 
